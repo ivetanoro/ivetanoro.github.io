@@ -732,6 +732,7 @@
         let l = (0, a.jf)(e);
         if (!l) return null;
         let i = Math.round(l.size * t * 1.3);
+        let net0 = !!l.net;
         if (l.piece) {
           let t = m.get(e);
           if (!t) return null;
@@ -740,7 +741,7 @@
             l = (0, o.yi)(r, (r * t.naturalHeight) / t.naturalWidth);
           ((l.ctx.imageSmoothingQuality = "high"),
             l.ctx.drawImage(t, 0, 0, l.canvas.width, l.canvas.height),
-            (n = c(l.canvas, a, !0)));
+            (n = net0 ? l.canvas : c(l.canvas, a, !0)));
         } else {
           let t = h[e],
             a = t.cut ? Math.max(3, Math.round(0.055 * i)) : 0,
@@ -4385,7 +4386,7 @@
           { key: "band", name: "Una volta" },
           { key: "none", name: "Sense cinta" },
         ],
-        u = [{ key: "n01", name: "Les tres corones", size: 0.34, piece: !0 }, { key: "n02", name: "El tió", size: 0.3, piece: !0 }, { key: "n03", name: "El regal mal embolicat", size: 0.28, piece: !0 }, { key: "n04", name: "L’estel sorprès", size: 0.3, piece: !0 }, { key: "n05", name: "El camell", size: 0.3, piece: !0 }, { key: "n07", name: "El torró", size: 0.28, piece: !0 }, { key: "n08", name: "El carbó dolç", size: 0.26, piece: !0 }, { key: "n10", name: "L’avet", size: 0.28, piece: !0 }, { key: "n11", name: "El regal", size: 0.28, piece: !0 }, { key: "n12", name: "L’estel", size: 0.26, piece: !0 }, { key: "n14", name: "El floc de neu", size: 0.26, piece: !0 }, { key: "n15", name: "La bola", size: 0.24, piece: !0 }],
+        u = [{ key: "n01", name: "Les tres corones", size: 0.34, piece: !0 }, { key: "n02", name: "El tió", size: 0.3, piece: !0 }, { key: "n03", name: "El regal mal embolicat", size: 0.28, piece: !0 }, { key: "n04", name: "L’estel sorprès", size: 0.3, piece: !0 }, { key: "n05", name: "El camell", size: 0.3, piece: !0 }, { key: "n07", name: "El torró", size: 0.28, piece: !0 }, { key: "n08", name: "El carbó dolç", size: 0.26, piece: !0 }, { key: "n10", name: "L’avet", size: 0.28, piece: !0 }, { key: "n11", name: "El regal", size: 0.28, piece: !0 }, { key: "n12", name: "L’estel", size: 0.26, piece: !0 }, { key: "n14", name: "El floc de neu", size: 0.26, piece: !0 }, { key: "n15", name: "La bola", size: 0.24, piece: !0 }, { key: "m01", name: "espero que t’agradi", size: 0.4, piece: !0, net: !0 }, { key: "m02", name: "moltes felicitats", size: 0.4, piece: !0, net: !0 }, { key: "m03", name: "per molts anys", size: 0.38, piece: !0, net: !0 }, { key: "m04", name: "bon nadal", size: 0.36, piece: !0, net: !0 }, { key: "m05", name: "no el sacsegis", size: 0.4, piece: !0, net: !0 }, { key: "m06", name: "obre’m ja", size: 0.32, piece: !0, net: !0 }, { key: "m07", name: "fet amb amor", size: 0.36, piece: !0, net: !0 }],
         s = {
           to: 24,
           from: 24,
