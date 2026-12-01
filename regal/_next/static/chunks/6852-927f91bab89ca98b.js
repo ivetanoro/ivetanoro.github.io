@@ -4385,7 +4385,7 @@
           { key: "band", name: "Una volta" },
           { key: "none", name: "Sense cinta" },
         ],
-        u = [],
+        u = [{ key: "n01", name: "Les tres corones", size: 0.34, piece: !0 }, { key: "n02", name: "El tió", size: 0.3, piece: !0 }, { key: "n03", name: "El regal mal embolicat", size: 0.28, piece: !0 }, { key: "n04", name: "L’estel sorprès", size: 0.3, piece: !0 }, { key: "n05", name: "El camell", size: 0.3, piece: !0 }, { key: "n06", name: "El floc que plora", size: 0.28, piece: !0 }, { key: "n07", name: "El torró", size: 0.28, piece: !0 }, { key: "n08", name: "El carbó dolç", size: 0.26, piece: !0 }, { key: "n09", name: "La carta als Reis", size: 0.3, piece: !0 }, { key: "n10", name: "L’avet", size: 0.28, piece: !0 }, { key: "n11", name: "El regal", size: 0.28, piece: !0 }, { key: "n12", name: "L’estel", size: 0.26, piece: !0 }, { key: "n13", name: "El ren", size: 0.28, piece: !0 }, { key: "n14", name: "El floc de neu", size: 0.26, piece: !0 }, { key: "n15", name: "La bola", size: 0.24, piece: !0 }],
         s = {
           to: 24,
           from: 24,
