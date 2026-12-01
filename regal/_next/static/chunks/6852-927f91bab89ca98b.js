@@ -4385,7 +4385,7 @@
           { key: "band", name: "Una volta" },
           { key: "none", name: "Sense cinta" },
         ],
-        u = [{ key: "a1", name: "Adhesiu 1", size: 0.26, piece: !0, ocult: !0 }, { key: "a2", name: "Estira fort", size: 0.34, piece: !0, ocult: !0 }, { key: "a3", name: "Camisa de franel·la", size: 0.3, piece: !0, ocult: !0 }],
+        u = [],
         s = {
           to: 24,
           from: 24,
