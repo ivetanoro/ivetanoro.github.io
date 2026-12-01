@@ -11,7 +11,7 @@
 window.PARADETA = {
   nom: "la paradeta",
   lema: "les eines que faig, perquè les provis.",
-  actualitzat: "26.11",
+  actualitzat: "01.12",
   instagram: "https://www.instagram.com/ivetanoro/",
   bustia: { clau: "2d063f5c-0977-426c-98f8-42de75fbe5a1" },   // clau pública de Web3Forms (envia a l’Ivet; no ensenya el correu)
 };
@@ -20,6 +20,13 @@ window.PARADETA = {
 window.EINES = [
   {
     etiqueta: "nova",
+    titol: "embolica un regal",
+    frase: "enganxa un enllaç, tria el paper i la cinta, i envia’l. qui el rep l’ha d’estripar per veure què és.",
+    fitxa: [["cal", "res"], ["on", "mòbil o ordinador"]],
+    boto: { text: "embolica’n un", url: "regal/" },
+    visual: { imatge: "img/regal.jpg" },
+  },
+  {
     titol: "el creador de marca",
     frase: "una eina per crear la marca dels teus vídeos: claude et fa opcions damunt del teu vídeo, tu dius sí, potser o no, i al final et baixes el fitxer amb el teu estil.",
     fitxa: [["cal", "Claude Code"], ["on", "ordinador · votes des del mòbil"]],
