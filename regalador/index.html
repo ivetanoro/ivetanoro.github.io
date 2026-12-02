@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3f5f93">
+<title>Regalador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --tinta: #ffffff; --canvas: #0a0a0a; --grafit: #161616; --os: #ededed; --cendra: #c2c2c2; --fum: #b2b2b2;
+    --vidre: rgba(212,212,212,.12); --vidre-fort: rgba(212,212,212,.2); --fil: rgba(229,229,229,.28);
+    --dm: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --geist: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { background: #0a0a0a; }
+  body {
+    font-family: var(--dm); font-weight: 400; font-size: 16px; line-height: 1.5; color: var(--os);
+    min-height: 100dvh; background: linear-gradient(180deg, #3f5f93 0%, #56709a 28%, #8c8492 58%, #c08a68 86%, #c9895c 100%) fixed;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { background: none; border: 0; cursor: pointer; }
+  .pagina { max-width: 520px; margin: 0 auto; padding: 18px 16px 130px; transform-origin: 50% 0; will-change: transform; }
+  button, label.pindola, .fotocamp label, .regal .img, .regal .cos, .persona h2 { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  /* resposta a l'instant, en posar el dit */
+  .pindola, .estat, .afegir, .barra button, .accions button, .fotocamp label, .comptador button, .avis { transition: transform 100ms ease-out, opacity 100ms ease-out; }
+  .pindola:active, .estat:active, .barra button:active, .accions button:active, .fotocamp label:active, .avis:active { transform: scale(.96); }
+  .afegir:active { transform: scale(.975); opacity: .8; }
+  .comptador button:active { opacity: .5; }
+  .regal .img:active, .regal .cos:active { opacity: .72; }
+  .regal { will-change: transform; }
+
+  /* capçalera */
+  .avis { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; border: 1px solid var(--fil);
+    background: rgba(22,22,22,.28); font-size: 13px; font-weight: 500; letter-spacing: .025em; }
+  .avis i { width: 6px; height: 6px; background: #fff; border-radius: 2px; transform: rotate(45deg); }
+  .gastat { margin: 26px 0 4px; font-size: 13px; letter-spacing: .025em; color: var(--os); opacity: .85; }
+  .xifra { font-family: var(--geist); font-size: 64px; font-weight: 500; letter-spacing: -.035em; line-height: 1; color: #fff; }
+  .xifra small { font-size: 26px; letter-spacing: -.02em; margin-left: 4px; }
+  .resum { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .resum button { font-size: 14px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--fil); color: rgba(255,255,255,.85); transition: transform 100ms ease-out; }
+  .resum button:active { transform: scale(.96); }
+  .resum b { font-weight: 500; color: #fff; }
+  .resum .on { background: #fff; border-color: #fff; color: #161616; }
+  .resum .on b { color: #161616; }
+
+  /* filtres */
+  .filtres { display: flex; gap: 8px; overflow-x: auto; margin: 22px -16px 0; padding: 0 16px 4px; scrollbar-width: none; }
+  .filtres::-webkit-scrollbar { display: none; }
+  .pindola { flex: none; padding: 7px 14px; border-radius: 9999px; border: 1px solid var(--fil); font-size: 14px; font-weight: 500; color: rgba(255,255,255,.85); white-space: nowrap; }
+  .pindola.on { background: #fff; color: #161616; border-color: #fff; }
+
+  /* persones */
+  .persona { margin-top: 16px; background: var(--vidre); border-radius: 24px; padding: 18px 14px 14px; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); box-shadow: rgba(255,255,255,.1) 0 0 0 1px inset; }
+  .persona header { display: flex; align-items: baseline; gap: 10px; padding: 0 6px 12px; }
+  .persona h2 { font-family: var(--geist); font-size: 24px; font-weight: 500; line-height: 1.33; flex: 1; }
+  .persona .num { font-size: 13px; color: var(--cendra); letter-spacing: .025em; }
+  .persona .sub { font-size: 14px; color: #fff; }
+  .graella { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .regal { background: rgba(22,22,22,.34); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; text-align: left; }
+  .regal .img { aspect-ratio: 1 / 1; width: 100%; background: var(--vidre) center / cover no-repeat; display: grid; place-items: center;
+    font-family: var(--geist); font-size: 44px; font-weight: 500; color: rgba(255,255,255,.5); position: relative; }
+  .regal .oc { position: absolute; left: 8px; top: 8px; font: 500 11px var(--dm); letter-spacing: .04em; padding: 3px 8px; border-radius: 9999px; background: rgba(10,10,10,.55); color: var(--os); }
+  .regal .lk { position: absolute; right: 8px; top: 8px; width: 26px; height: 26px; border-radius: 9999px; background: rgba(10,10,10,.55); display: grid; place-items: center; font-size: 13px; color: #fff; text-decoration: none; }
+  .regal .cos { padding: 10px 12px 4px; }
+  .regal .nom { font-size: 15px; font-weight: 500; line-height: 1.3; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 39px; }
+  .regal .preu { font-size: 13px; color: var(--cendra); margin-top: 2px; }
+  .regal .estat { margin: 8px 10px 10px; padding: 8px 10px; border-radius: 9999px; font-size: 14px; font-weight: 500; text-align: center; border: 1px solid var(--fil); color: rgba(255,255,255,.85); }
+  .regal .estat.e1 { background: var(--vidre-fort); border-color: transparent; color: #fff; }
+  .regal .estat.e2 { background: #fff; border-color: #fff; color: #161616; }
+  .regal.e2 .img { filter: saturate(.55) brightness(.8); }
+  .afegir { border: 1px dashed var(--fil); border-radius: 18px; min-height: 120px; display: grid; place-items: center; font-size: 14px; font-weight: 500; color: rgba(255,255,255,.85); }
+  .buit { text-align: center; padding: 34px 10px; color: var(--os); }
+
+  /* barra flotant */
+  .barra { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom)); display: flex; gap: 6px; align-items: center;
+    padding: 6px; border-radius: 9999px; background: rgba(22,22,22,.66); border: 1px solid var(--fil); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%);
+    box-shadow: rgba(255,255,255,.02) 0 3px 4.5px, rgba(0,0,0,.04) 0 10px 8px, rgba(0,0,0,.1) 0 4px 3px; z-index: 5; }
+  .barra button { padding: 9px 16px; border-radius: 9999px; font-size: 15px; font-weight: 500; white-space: nowrap; }
+  .barra .fantasma { border: 1px solid var(--fil); color: rgba(255,255,255,.85); }
+  .barra #opcions { padding: 9px 13px; }
+  .barra .ple { background: #fff; color: #161616; }
+
+  /* full */
+  .vel { position: fixed; inset: 0; background: rgba(10,10,10,0); z-index: 10; display: none; align-items: flex-end; justify-content: center; }
+  .vel.obert { display: flex; }
+  .full { width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; background: rgba(22,22,22,.8); backdrop-filter: blur(28px) saturate(160%); -webkit-backdrop-filter: blur(28px) saturate(160%);
+    border-radius: 32px 32px 0 0; padding: 0 20px calc(22px + env(safe-area-inset-bottom)); box-shadow: rgba(255,255,255,.16) 0 1px 0 inset, rgba(255,255,255,.07) 0 0 0 1px inset; will-change: transform; }
+  .nansa { position: sticky; top: 0; z-index: 2; height: 34px; margin: 0 -20px 4px; display: grid; place-items: center; touch-action: none; cursor: grab; }
+  .nansa i { width: 38px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.34); }
+  .full h3 { font-family: var(--geist); font-size: 24px; font-weight: 500; margin-bottom: 14px; }
+  .camp { display: block; margin-top: 14px; }
+  .camp > span { display: block; font-size: 13px; letter-spacing: .025em; color: var(--cendra); margin-bottom: 6px; }
+  .camp input[type=text], .camp input[type=url] { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--fil); background: transparent; font-size: 16px; outline: none; }
+  .camp input:focus { border-color: #fff; }
+  .tria { display: flex; gap: 8px; flex-wrap: wrap; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .comptador { display: flex; align-items: center; border: 1px solid var(--fil); border-radius: 10px; height: 50px; }
+  .comptador button { width: 48px; height: 100%; font-size: 20px; }
+  .comptador output { flex: 1; text-align: center; white-space: nowrap; font-size: 15px; }
+  .comptador button { width: 40px !important; }
+  .fotocamp { display: flex; align-items: center; gap: 12px; }
+  .fotocamp .mini { width: 64px; height: 64px; border-radius: 14px; background: var(--vidre) center / cover no-repeat; flex: none; }
+  .fotocamp label { padding: 9px 16px; border-radius: 9999px; border: 1px solid var(--fil); font-size: 14px; font-weight: 500; }
+  .fotocamp input { display: none; }
+  .accions { display: flex; gap: 8px; margin-top: 24px; align-items: center; }
+  .accions .ple { background: #fff; color: #161616; padding: 12px 22px; border-radius: 9999px; font-weight: 500; flex: 1; }
+  .accions .fantasma { border: 1px solid var(--fil); padding: 12px 18px; border-radius: 9999px; font-weight: 500; color: rgba(255,255,255,.85); }
+  .nota { font-size: 13px; color: var(--cendra); margin-top: 6px; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: 0s !important; } .pagina { transform: none !important; } }
+  @media (prefers-reduced-transparency: reduce) {
+    .full, .barra { background: #161616; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .persona { background: rgba(22,22,22,.72); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
+  @media (prefers-contrast: more) { :root { --fil: rgba(255,255,255,.75); } .full, .barra { background: #0a0a0a; } .persona { background: rgba(10,10,10,.8); } }
+  /* explicació de com es torna de la disfressa, i avís */
+  .comtorna { margin-top: 14px; padding: 14px 16px; border-radius: 16px; background: var(--vidre); box-shadow: rgba(255,255,255,.1) 0 0 0 1px inset; font-size: 15px; line-height: 1.45; }
+  .comtorna b { display: block; font-size: 13px; font-weight: 500; letter-spacing: .025em; color: var(--cendra); margin-bottom: 6px; }
+  .comtorna ol { padding-left: 20px; } .comtorna li { margin-top: 6px; }
+  .comtorna .exemple { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: rgba(10,10,10,.35); font-size: 17px; font-weight: 500; line-height: 1.2; color: #fff; }
+  .comtorna .exemple i { flex: none; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.4); box-shadow: 0 0 0 6px rgba(255,255,255,.12); animation: dit 1.6s ease-in-out infinite; }
+  @keyframes dit { 0%, 100% { transform: scale(1); opacity: .5; } 45%, 70% { transform: scale(.72); opacity: 1; } }
+  .avisflotant { position: fixed; left: 16px; right: 16px; top: calc(14px + env(safe-area-inset-top)); z-index: 40; margin: 0 auto; max-width: 420px; padding: 14px 16px; border-radius: 16px; background: #fff; color: #161616; font-size: 15px; text-align: center; }
+
+  /* ── Vidre a la manera d'Apple ──────────────────────────────────────────────
+     El vidre és per a la capa que flota (barra, filtres, full); el contingut no és vidre sobre vidre.
+     Cada peça té un cantell de llum a dalt, més desenfocament com més gran és, i radis concèntrics. */
+  :root {
+    --vidre-prim: rgba(255,255,255,.13);
+    --cantell: inset 0 1px 0 rgba(255,255,255,.45), inset 1px 0 0 rgba(255,255,255,.14), inset -1px 0 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(255,255,255,.12);
+  }
+  /* les persones deixen de ser un panell de vidre: queden com un títol, i el vidre és només la targeta */
+  .persona { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; padding: 0; border-radius: 0; margin-top: 28px; }
+  .persona header { padding: 0 4px 10px; }
+  .graella { gap: 12px; }
+  .regal { background: var(--vidre-prim); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+    box-shadow: var(--cantell), 0 10px 26px -14px rgba(0,0,0,.4); border-radius: 22px; padding: 6px; }
+  .regal .img { border-radius: 16px; background-color: rgba(255,255,255,.1); overflow: hidden; }
+  .regal .cos { padding: 10px 8px 2px; }
+  .regal .estat { margin: 8px 2px 2px; border: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); border-radius: 14px; }
+  .regal .estat.e1 { background: rgba(255,255,255,.24); box-shadow: none; }
+  .regal .estat.e2 { background: #fff; box-shadow: none; }
+  .afegir { border-radius: 22px; border-color: rgba(255,255,255,.34); min-height: 150px; }
+  /* controls que floten sobre el fons: vidre fi */
+  .avis, .filtres .pindola, .resum button { background: var(--vidre-prim); border: 0; box-shadow: var(--cantell); backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); color: #fff; }
+  .filtres .pindola.on, .resum .on { background: #fff; color: #161616; box-shadow: none; } .resum .on b { color: #161616; }
+  .resum button { border-radius: 14px; }
+  /* la barra: una sola peça de vidre, amb les etiquetes directament a sobre */
+  .barra { background: rgba(255,255,255,.16); border: 0; backdrop-filter: blur(26px) saturate(190%); -webkit-backdrop-filter: blur(26px) saturate(190%);
+    box-shadow: var(--cantell), 0 14px 34px -10px rgba(0,0,0,.45); }
+  .barra .fantasma { border: 0; color: #fff; }
+  .barra button { padding: 10px 16px; }
+  /* el contingut es desfà sota la barra en lloc de tallar-se */
+  body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 120px; z-index: 4; pointer-events: none;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); -webkit-mask-image: linear-gradient(transparent, #000 75%); mask-image: linear-gradient(transparent, #000 75%); }
+  .camuflat::after { display: none; }
+  /* el full: vidre gruixut, i a dins res de vidre sobre vidre */
+  .full { background: rgba(30,30,34,.62); backdrop-filter: blur(44px) saturate(180%); -webkit-backdrop-filter: blur(44px) saturate(180%);
+    border-radius: 36px 36px 0 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 0 0 1px rgba(255,255,255,.08); }
+  .full .pindola, .full .fotocamp label, .accions .fantasma { background: rgba(255,255,255,.1); border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; color: #fff; }
+  .full .pindola.on { background: #fff; color: #161616; }
+  .camp input[type=text], .camp input[type=url], .comptador { background: rgba(255,255,255,.08); border: 0; border-radius: 14px; }
+  .camp input:focus { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.7); }
+  .fotocamp .mini { border-radius: 14px; }
+  .comtorna { background: rgba(255,255,255,.08); box-shadow: none; }
+  /* text sobre vidre: més contrast, que el fons canvia a sota */
+  .regal .preu, .persona .num { color: rgba(255,255,255,.82); } .camp > span, .nota { color: rgba(255,255,255,.78); }
+  /* vista compacta: una taula per persona, una sola peça de vidre amb files */
+  .filtres .pindola.vista { background: rgba(10,10,10,.28); box-shadow: none; }
+  .taula { background: var(--vidre-prim); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: var(--cantell), 0 10px 26px -14px rgba(0,0,0,.4); border-radius: 22px; padding: 2px 12px 2px; }
+  .fila { display: grid; grid-template-columns: 34px minmax(0, 1fr) 64px 78px; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.14); width: 100%; text-align: left; }
+  .fila.cap { border-top: 0; padding: 9px 0 5px; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: rgba(255,255,255,.72); }
+  .fila.cap span:nth-child(3) { text-align: right; } .fila.cap span:nth-child(4) { text-align: center; }
+  .fila .mini { width: 34px; height: 34px; border-radius: 9px; background: rgba(255,255,255,.12) center / cover no-repeat; display: grid; place-items: center; font-family: var(--geist); font-size: 15px; font-weight: 500; color: rgba(255,255,255,.6); }
+  .fila .nom { font-size: 15px; font-weight: 500; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fila .nom a { color: rgba(255,255,255,.75); text-decoration: none; font-size: 12px; }
+  .fila .nom small { display: block; font-size: 12px; font-weight: 400; color: rgba(255,255,255,.8); overflow: hidden; text-overflow: ellipsis; }
+  .fila .preu2 { font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fila .estat { padding: 7px 4px; border-radius: 10px; font-size: 13px; font-weight: 500; text-align: center; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); color: rgba(255,255,255,.9); transition: transform 100ms ease-out; }
+  .fila .estat:active { transform: scale(.95); }
+  .fila .estat.e1 { background: rgba(255,255,255,.24); box-shadow: none; color: #fff; } .fila .estat.e2 { background: #fff; box-shadow: none; color: #161616; }
+  .fila.afegeix { display: block; padding: 12px 0; font-size: 14px; font-weight: 500; color: rgba(255,255,255,.85); }
+  .fila { will-change: transform; }
+  @media (prefers-reduced-transparency: reduce) {
+    .regal, .taula, .avis, .filtres .pindola, .resum button { background: rgba(22,22,22,.72); backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .barra, .full { background: #161616; backdrop-filter: none; -webkit-backdrop-filter: none; } body::after { display: none; }
+  }
+</style>
+<link rel="stylesheet" href="disfresses.css">
+<link rel="icon" id="icona" href="data:,">
+</head>
+<body>
+
+<div class="pagina">
+  <span class="avis"><i></i><span id="avis">Nadal 2026</span></span>
+  <p class="gastat">Portes gastat</p>
+  <p class="xifra" id="total">0<small>€</small></p>
+  <div class="resum" id="resum"></div>
+  <div class="filtres" id="filtres"></div>
+  <main id="llista"></main>
+</div>
+
+<div class="barra">
+  <button class="fantasma" id="opcions" aria-label="Opcions">⋯</button>
+  <button class="fantasma" id="camufla">Camufla</button>
+  <button class="ple" id="novaPersona">+ Persona</button>
+</div>
+
+<div class="vel" id="vel"><div class="full" id="full"></div></div>
+
+<div class="disfressa" id="disfressa"></div>
+
+<script src="disfresses.js"></script>
+<script>
+const CLAU = 'regalador-v0';
+const OCASIONS = ['Tió', 'Reis', 'Pare Noel', 'Amic invisible', 'Aniversari'];
+const ESTATS = ['Idea', 'Comprat', 'A punt'];
+const COLORS = ['--llimona', '--rosa', '--menta', '--violeta', '--crema', '--cel'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const id = () => Math.random().toString(36).slice(2, 9);
+const eur = n => n.toLocaleString('ca-ES', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+
+const EXEMPLE = { exemple: true, persones: [
+  { id: 'p1', nom: 'Pau', regals: [
+    { id: 'r1', nom: 'Bicicleta 16"', ocasio: 'Reis', preu: 129, entre: 1, estat: 1, enllac: 'https://www.decathlon.es/', foto: '' },
+    { id: 'r2', nom: 'Conte dels dinosaures', ocasio: 'Tió', preu: 14.9, entre: 1, estat: 2, enllac: '', foto: '' },
+    { id: 'r3', nom: 'Patinet', ocasio: 'Reis', preu: 45, entre: 1, estat: 0, enllac: '', foto: '' } ] },
+  { id: 'p2', nom: 'Júlia', regals: [
+    { id: 'r4', nom: 'Cuineta de fusta', ocasio: 'Reis', preu: 89, entre: 2, estat: 2, enllac: '', foto: '' },
+    { id: 'r5', nom: 'Pijama', ocasio: 'Tió', preu: 19.95, entre: 1, estat: 2, enllac: '', foto: '' } ] },
+  { id: 'p3', nom: 'Mare', regals: [
+    { id: 'r6', nom: 'Llibre', ocasio: 'Pare Noel', preu: 21.9, entre: 1, estat: 1, enllac: '', foto: '' },
+    { id: 'r7', nom: 'Bufanda del reel', ocasio: 'Pare Noel', preu: 35, entre: 1, estat: 0, enllac: 'https://www.instagram.com/', foto: '' } ] },
+  { id: 'p4', nom: 'Pare', regals: [
+    { id: 'r8', nom: 'Auriculars', ocasio: 'Amic invisible', preu: 59, entre: 1, estat: 0, enllac: '', foto: '' } ] } ] };
+
+let dades;
+try { dades = JSON.parse(localStorage.getItem(CLAU)); } catch (e) {}
+if (!dades || !Array.isArray(dades.persones)) dades = structuredClone(EXEMPLE);
+let filtre = 'Tot';
+let filtreEstat = null;
+const desa = () => { try { localStorage.setItem(CLAU, JSON.stringify(dades)); } catch (e) { alert('No hi cap més: prova amb fotos més petites o esborra algun regal.'); } };
+const part = r => (r.preu || 0) / Math.max(1, r.entre || 1);
+const botiga = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+const nomDeLEnllac = u => { try {
+  const trossos = new URL(u).pathname.split('/').filter(Boolean).map(decodeURIComponent)
+    .map(t => t.replace(/\.html?$/i, '').replace(/[-_+]+/g, ' ').replace(/\b[a-z]?\d{5,}\b/gi, '').trim()).filter(t => /[a-zà-ú]{3}/i.test(t));
+  const millor = trossos.sort((a, b) => b.length - a.length)[0] || '';
+  return millor.length > 6 ? millor[0].toUpperCase() + millor.slice(1) : '';
+} catch (e) { return ''; } };
+
+function pinta() {
+  const tots = dades.persones.flatMap(p => p.regals);
+  const vistos = r => filtre === 'Tot' || r.ocasio === filtre;
+  const f = tots.filter(vistos);
+  const gastat = f.filter(r => r.estat > 0).reduce((s, r) => s + part(r), 0);
+  const idees = f.filter(r => r.estat === 0).reduce((s, r) => s + part(r), 0);
+  $('#total').innerHTML = eur(gastat) + '<small>€</small>';
+  $('#avis').textContent = dades.exemple ? 'Això és un exemple · toca per buidar-lo' : 'Nadal 2026';
+  const n = e => f.filter(r => r.estat === e).length;
+  $('#resum').innerHTML = [[0, `<b>${n(0)}</b> per comprar · ${eur(idees)} €`], [1, `<b>${n(1)}</b> comprats`], [2, `<b>${n(2)}</b> a punt`]]
+    .map(([e, t]) => `<button class="${filtreEstat === e ? 'on' : ''}" data-estat="${e}">${t}</button>`).join('');
+  $('#filtres').innerHTML = `<button class="pindola vista" data-vista="1" aria-label="Canvia entre targetes i llista">${cfg().vista === 'llista' ? '▦ Targetes' : '☰ Llista'}</button>` + ['Tot', ...OCASIONS].map(o => `<button class="pindola ${o === filtre ? 'on' : ''}" data-filtre="${o}">${o}</button>`).join('');
+  $('#llista').innerHTML = dades.persones.map((p, i) => {
+    const rs = p.regals.filter(vistos);
+    const mostra = rs.filter(r => filtreEstat === null || r.estat === filtreEstat);
+    if (filtreEstat !== null && !mostra.length) return '';
+    const sub = rs.filter(r => r.estat > 0).reduce((s, r) => s + part(r), 0);
+    if (cfg().vista === 'llista') return `<section class="persona">
+      <header><h2 data-persona="${p.id}">${esc(p.nom)}</h2><span class="sub">${eur(sub)} €</span><span class="num">${String(i + 1).padStart(2, '0')}</span></header>
+      <div class="taula"><div class="fila cap"><span></span><span>Regal</span><span>Preu</span><span>Estat</span></div>${mostra.map(r => `
+        <div class="fila">
+          <span class="mini" data-regal="${r.id}" data-de="${p.id}" style="${r.foto ? `background-image:url(${r.foto})` : ''}">${r.foto ? '' : esc((r.nom || '?')[0].toUpperCase())}</span>
+          <span class="nom" data-regal="${r.id}" data-de="${p.id}">${esc(r.nom)}${r.enllac ? ' <a href="' + esc(r.enllac) + '" target="_blank" rel="noopener">↗</a>' : ''}<small>${esc(r.ocasio)}${r.entre > 1 ? ' · entre ' + r.entre : ''}</small></span>
+          <span class="preu2">${r.preu ? eur(part(r)) + ' €' : '—'}</span>
+          <button class="estat e${r.estat}" data-avanca="${r.id}" data-de="${p.id}">${ESTATS[r.estat]}</button>
+        </div>`).join('')}
+        <button class="fila afegeix" data-nou="${p.id}">+ Regal</button>
+      </div></section>`;
+    return `<section class="persona">
+      <header><h2 data-persona="${p.id}">${esc(p.nom)}</h2><span class="sub">${eur(sub)} €</span><span class="num">${String(i + 1).padStart(2, '0')}</span></header>
+      <div class="graella">${mostra.map(r => `
+        <div class="regal e${r.estat}">
+          <div class="img" data-regal="${r.id}" data-de="${p.id}" style="${r.foto ? `background-image:url(${r.foto})` : ''}">${r.foto ? '' : esc((r.nom || '?')[0].toUpperCase())}
+            <span class="oc">${esc(r.ocasio)}</span>${r.enllac ? `<a class="lk" href="${esc(r.enllac)}" target="_blank" rel="noopener" title="${esc(botiga(r.enllac))}">↗</a>` : ''}</div>
+          <div class="cos" data-regal="${r.id}" data-de="${p.id}"><div class="nom">${esc(r.nom)}</div>
+            <div class="preu">${r.preu ? eur(part(r)) + ' €' + (r.entre > 1 ? ` · ${eur(r.preu)} entre ${r.entre}` : '') : 'sense preu'}</div></div>
+          <button class="estat e${r.estat}" data-avanca="${r.id}" data-de="${p.id}">${ESTATS[r.estat]}</button>
+        </div>`).join('')}
+        <button class="afegir" data-nou="${p.id}">+ Regal</button>
+      </div></section>`;
+  }).join('') || (dades.persones.length ? `<p class="buit">No hi ha cap regal ${['per comprar', 'comprat', 'a punt'][filtreEstat] || ''}${filtre !== 'Tot' ? ' per a ' + esc(filtre) : ''}.</p>` : '<p class="buit">Encara no hi ha ningú.<br>Comença amb «+ Persona».</p>');
+}
+
+const persona = pid => dades.persones.find(p => p.id === pid);
+/* Molla (damping 1 = sense rebot; resposta en segons). Sempre arrenca del valor que hi ha en pantalla i amb la velocitat que porta. */
+const pocMoviment = matchMedia('(prefers-reduced-motion: reduce)');
+function molla({ de, a, velocitat = 0, damping = 1, resposta = .35, pas, fi }) {
+  if (pocMoviment.matches) { pas(a); fi && fi(); return { atura() {}, v: 0 }; }
+  const w = 2 * Math.PI / resposta; let x = de, v = velocitat, abans = performance.now(), id;
+  const m = { atura() { cancelAnimationFrame(id); }, get v() { return v; } };
+  const quadre = ara => { const dt = Math.min(.032, (ara - abans) / 1000) / 4; abans = ara;
+    for (let i = 0; i < 4; i++) { v += (-w * w * (x - a) - 2 * damping * w * v) * dt; x += v * dt; }
+    if (Math.abs(x - a) < .4 && Math.abs(v) < 4) { pas(a); fi && fi(); return; }
+    pas(x); id = requestAnimationFrame(quadre); };
+  id = requestAnimationFrame(quadre); return m;
+}
+const projecta = (v, d = .998) => (v / 1000) * d / (1 - d);
+const goma = (fora, mida, k = .55) => (fora * mida * k) / (mida + k * Math.abs(fora));
+
+const full = { y: 0, alt: 0, obert: false, anim: null };
+function posaFull(y) {
+  full.y = y; const p = full.alt ? Math.min(1, Math.max(0, y / full.alt)) : 1;
+  $('#full').style.transform = `translate3d(0,${y}px,0)`;
+  $('#vel').style.backgroundColor = `rgba(10,10,10,${.55 * (1 - p)})`;
+  const pag = document.querySelector('.pagina');
+  pag.style.transform = p < 1 ? `scale(${.955 + .045 * p})` : '';
+  pag.style.opacity = p < 1 ? .6 + .4 * p : '';
+}
+function mouFull(a, velocitat = 0, damping = 1) {
+  full.anim?.atura();
+  full.anim = molla({ de: full.y, a, velocitat, damping, resposta: damping < 1 ? .3 : .36, pas: posaFull,
+    fi: () => { full.anim = null; if (a > 0) { $('#vel').classList.remove('obert'); $('#full').innerHTML = ''; posaFull(full.alt); } } });
+}
+function tanca(ara) {
+  if (!full.obert) return; full.obert = false;
+  if (ara === true) { full.anim?.atura(); full.anim = null; $('#vel').classList.remove('obert'); $('#full').innerHTML = ''; posaFull(full.alt); return; }
+  mouFull(full.alt, full.anim?.v || 0);
+}
+function obre(html) {
+  const jaHiEra = $('#vel').classList.contains('obert');
+  $('#full').innerHTML = '<div class="nansa" data-nansa><i></i></div>' + html;
+  $('#vel').classList.add('obert'); $('#full').scrollTop = 0;
+  full.alt = $('#full').offsetHeight; full.obert = true;
+  if (!jaHiEra) posaFull(full.alt);
+  mouFull(0, full.anim?.v || 0);
+}
+/* arrossegar el full per la nansa: segueix el dit 1:1, fa goma cap amunt i en deixar-lo va cap on el llances */
+(() => { let cap = null;
+  $('#full').addEventListener('pointerdown', e => { if (!e.target.closest('[data-nansa]')) return;
+    full.anim?.atura(); full.anim = null; e.target.closest('[data-nansa]').setPointerCapture(e.pointerId);
+    cap = { id: e.pointerId, y0: e.clientY - full.y, hist: [[e.clientY, e.timeStamp]] }; });
+  $('#full').addEventListener('pointermove', e => { if (!cap || e.pointerId !== cap.id) return;
+    const y = e.clientY - cap.y0; posaFull(y < 0 ? -goma(-y, full.alt) : y);
+    cap.hist.push([e.clientY, e.timeStamp]); while (cap.hist.length > 2 && e.timeStamp - cap.hist[0][1] > 100) cap.hist.shift(); });
+  const deixa = e => { if (!cap || e.pointerId !== cap.id) return;
+    const [ya, ta] = cap.hist[0], [yb, tb] = cap.hist[cap.hist.length - 1]; cap = null;
+    const v = tb - ta >= 16 ? Math.max(-4000, Math.min(4000, (yb - ya) / (tb - ta) * 1000)) : 0;
+    if (full.y + projecta(v) > full.alt * .5) { full.obert = false; navigator.vibrate?.(6); mouFull(full.alt, v, 1); }
+    else mouFull(0, v, Math.abs(v) > 300 ? .8 : 1); };
+  $('#full').addEventListener('pointerup', deixa); $('#full').addEventListener('pointercancel', deixa);
+})();
+
+function fullPersona(pid) {
+  const p = pid ? persona(pid) : null;
+  obre(`<h3>${p ? 'Canvia el nom' : 'Per a qui?'}</h3>
+    <label class="camp"><span>Nom</span><input type="text" id="fNom" value="${esc(p?.nom)}" placeholder="El Pau, la mare, la tieta…" autocomplete="off"></label>
+    <div class="accions">${p ? '<button class="fantasma" id="fEsborra">Esborra</button>' : ''}<button class="fantasma" id="fTanca">Tanca</button><button class="ple" id="fDesa">Desa</button></div>`);
+  setTimeout(() => $('#fNom').focus(), 50);
+  $('#fTanca').onclick = tanca;
+  $('#fDesa').onclick = () => { const nom = $('#fNom').value.trim(); if (!nom) return; if (p) p.nom = nom; else dades.persones.push({ id: id(), nom, regals: [] }); desa(); tanca(); pinta(); };
+  if (p) $('#fEsborra').onclick = () => { if (confirm(`Esborro ${p.nom} i els seus ${p.regals.length} regals?`)) { dades.persones = dades.persones.filter(x => x !== p); desa(); tanca(); pinta(); } };
+}
+
+function fullRegal(pid, rid) {
+  const p = persona(pid);
+  const vell = rid ? p.regals.find(r => r.id === rid) : null;
+  const r = vell ? { ...vell } : { id: id(), nom: '', ocasio: filtre !== 'Tot' ? filtre : 'Reis', preu: 0, entre: 1, estat: 0, enllac: '', foto: '' };
+  obre(`<h3>${vell ? 'Regal' : 'Regal nou'} per a ${esc(p.nom)}</h3>
+    <label class="camp"><span>Enllaç de la botiga o del reel (si en tens)</span><input type="url" id="fEnllac" value="${esc(r.enllac)}" placeholder="Enganxa'l aquí" autocomplete="off"></label>
+    <label class="camp"><span>Què és</span><input type="text" id="fNom" value="${esc(r.nom)}" placeholder="Bicicleta, llibre, bufanda…" autocomplete="off"></label>
+    <div class="camp"><span>Per a quan</span><div class="tria" id="fOcasio"></div></div>
+    <div class="dos">
+      <label class="camp"><span>Preu sencer (€)</span><input type="text" inputmode="decimal" id="fPreu" value="${r.preu ? String(r.preu).replace('.', ',') : ''}" placeholder="0"></label>
+      <div class="camp"><span>Es paga entre</span><div class="comptador"><button id="fMenys">−</button><output id="fEntre"></output><button id="fMes">+</button></div></div>
+    </div>
+    <p class="nota" id="fPart"></p>
+    <div class="camp"><span>Foto</span><div class="fotocamp"><div class="mini" id="fMini"></div><label>Fes o tria una foto<input type="file" accept="image/*" id="fFoto"></label></div></div>
+    <div class="camp"><span>Com està</span><div class="tria" id="fEstat"></div></div>
+    <div class="accions">${vell ? '<button class="fantasma" id="fEsborra">Esborra</button>' : ''}<button class="fantasma" id="fTanca">Tanca</button><button class="ple" id="fDesa">Desa</button></div>`);
+  const preu = () => parseFloat($('#fPreu').value.replace(',', '.')) || 0;
+  const repinta = () => {
+    $('#fOcasio').innerHTML = OCASIONS.map(o => `<button class="pindola ${o === r.ocasio ? 'on' : ''}" data-o="${o}">${o}</button>`).join('');
+    $('#fEstat').innerHTML = ESTATS.map((e, i) => `<button class="pindola ${i === r.estat ? 'on' : ''}" data-e="${i}">${e}</button>`).join('');
+    $('#fEntre').textContent = r.entre === 1 ? 'només jo' : r.entre + ' persones';
+    $('#fPart').textContent = r.entre > 1 && preu() ? `La teva part: ${eur(preu() / r.entre)} €. És el que compta al total.` : '';
+    $('#fMini').style.backgroundImage = r.foto ? `url(${r.foto})` : '';
+  };
+  repinta();
+  $('#fOcasio').onclick = e => { if (e.target.dataset.o) { r.ocasio = e.target.dataset.o; repinta(); } };
+  $('#fEstat').onclick = e => { if (e.target.dataset.e) { r.estat = +e.target.dataset.e; repinta(); } };
+  $('#fMenys').onclick = () => { r.entre = Math.max(1, r.entre - 1); repinta(); };
+  $('#fMes').onclick = () => { r.entre = Math.min(20, r.entre + 1); repinta(); };
+  $('#fPreu').oninput = repinta;
+  $('#fEnllac').oninput = () => { if (!$('#fNom').value.trim()) $('#fNom').value = nomDeLEnllac($('#fEnllac').value.trim()); };
+  $('#fFoto').onchange = e => { const arxiu = e.target.files[0]; if (!arxiu) return;
+    const img = new Image(); img.onload = () => { const m = 480, k = Math.min(1, m / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      r.foto = c.toDataURL('image/jpeg', .72); URL.revokeObjectURL(img.src); repinta(); }; img.src = URL.createObjectURL(arxiu); };
+  $('#fTanca').onclick = tanca;
+  $('#fDesa').onclick = () => { r.nom = $('#fNom').value.trim() || nomDeLEnllac($('#fEnllac').value.trim()) || 'Regal'; r.enllac = $('#fEnllac').value.trim(); r.preu = preu();
+    if (vell) Object.assign(vell, r); else p.regals.push(r); desa(); tanca(); pinta(); };
+  if (vell) $('#fEsborra').onclick = () => { p.regals = p.regals.filter(x => x !== vell); desa(); tanca(); pinta(); };
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-vista],[data-estat],[data-filtre],[data-avanca],[data-nou],[data-regal],[data-persona]');
+  if (!t || e.target.closest('a')) return;
+  const d = t.dataset;
+  if (d.vista) { cfg().vista = cfg().vista === 'llista' ? 'targetes' : 'llista'; desa(); pinta(); }
+  else if (d.estat) { filtreEstat = filtreEstat === +d.estat ? null : +d.estat; pinta(); }
+  else if (d.filtre) { filtre = d.filtre; pinta(); }
+  else if (d.avanca) { const r = persona(d.de).regals.find(r => r.id === d.avanca); r.estat = (r.estat + 1) % 3; desa(); pinta(); navigator.vibrate?.(8);
+    const t2 = document.querySelector(`[data-avanca="${d.avanca}"]`)?.closest('.regal, .fila');
+    if (t2) molla({ de: .955, a: 1, resposta: .3, pas: k => { t2.style.transform = k === 1 ? '' : `scale(${k})`; } }); }
+  else if (d.nou) fullRegal(d.nou);
+  else if (d.regal) fullRegal(d.de, d.regal);
+  else if (d.persona) fullPersona(d.persona);
+});
+$('#novaPersona').onclick = () => fullPersona();
+$('#vel').onclick = e => { if (e.target.id === 'vel') tanca(); };
+document.querySelector('.avis').onclick = () => { if (dades.exemple && confirm('Buido l\'exemple i comences de zero?')) { dades = { persones: [] }; desa(); pinta(); } };
+
+/* opcions: disfressa, camuflatge automàtic i còpia de seguretat */
+const cfg = () => (dades.config ||= { disfressa: 'recepta', sola: true });
+function fullOpcions() {
+  obre(`<h3>Opcions</h3>
+    <div class="camp"><span>Disfressa quan camufles</span><div class="tria" id="oDisfressa"></div></div>
+    <div class="camp"><span>Camuflar-se sola quan surts de la pestanya</span><div class="tria" id="oSola"></div></div>
+    <div class="comtorna"><b>Com es torna de la disfressa</b>Mantén el dit premut un segon sobre el títol gros de la pàgina falsa, o toca'l tres cops seguits. No hi ha cap botó, expressament.</div>
+    <div class="tria" style="margin-top:8px"><button class="pindola" id="oAssaig">Torna'm a ensenyar com es fa</button></div>
+    <p class="nota">És una disfressa, no un pany: qui busqui, ho trobarà.</p>
+    <div class="camp"><span>Còpia de seguretat</span><div class="tria"><button class="pindola" id="oExporta">Desa una còpia</button><label class="pindola">Carrega una còpia<input type="file" accept="application/json,.json" id="oImporta" hidden></label></div></div>
+    <p class="nota">Tot es desa només en aquest mòbil. Si esborres les dades del navegador, es perd.</p>
+    <div class="accions"><button class="fantasma" id="oBuida">Esborra-ho tot</button><button class="ple" id="fTanca">Fet</button></div>`);
+  const repinta = () => {
+    $('#oDisfressa').innerHTML = Object.entries(DISFRESSES).map(([k, d]) => `<button class="pindola ${k === cfg().disfressa ? 'on' : ''}" data-d="${k}">${d.nom}</button>`).join('');
+    $('#oSola').innerHTML = [['Sí', true], ['No', false]].map(([t, v]) => `<button class="pindola ${v === cfg().sola ? 'on' : ''}" data-s="${v}">${t}</button>`).join('');
+  };
+  repinta();
+  $('#oDisfressa').onclick = e => { if (e.target.dataset.d) { cfg().disfressa = e.target.dataset.d; desa(); repinta(); } };
+  $('#oSola').onclick = e => { if (e.target.dataset.s) { cfg().sola = e.target.dataset.s === 'true'; desa(); repinta(); } };
+  $('#fTanca').onclick = tanca;
+  $('#oAssaig').onclick = () => { cfg().apres = false; desa(); fullCamufla(); };
+  $('#oExporta').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(dades)], { type: 'application/json' }));
+    a.download = 'regalador-copia.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+  $('#oImporta').onchange = async e => { try { const d = JSON.parse(await e.target.files[0].text()); if (!Array.isArray(d.persones)) throw 0;
+      if (confirm('Substitueixo el que hi ha ara per aquesta còpia?')) { dades = d; desa(); tanca(); pinta(); } } catch (err) { alert('Aquest fitxer no és una còpia del regalador.'); } };
+  $('#oBuida').onclick = () => { if (confirm('Esborro totes les persones i tots els regals? No es pot desfer.')) { dades = { persones: [], config: cfg() }; desa(); tanca(); pinta(); } };
+}
+$('#opcions').onclick = fullOpcions;
+
+/* camuflatge: botó, i sol quan surts de la pestanya. Es torna mantenint premut l'element data-tornar. */
+function camufla(si) {
+  const d = DISFRESSES[cfg().disfressa] || DISFRESSES.recepta;
+  if (si) { tanca(true); $('#disfressa').innerHTML = d.html; $('#disfressa').scrollTop = 0; }
+  document.body.classList.toggle('camuflat', si);
+  document.title = si ? d.titol : 'Regalador';
+  $('#icona').href = si ? d.icona : ICONA_REGALADOR;
+  document.querySelector('meta[name=theme-color]').content = si ? '#ffffff' : '#3f5f93';
+  if (!si) $('#disfressa').innerHTML = '';
+}
+/* La primera vegada s'explica com es torna, i fins que no ho has fet un cop no es camufla sola: així ningú s'hi queda atrapat. */
+function fullCamufla() {
+  const d = DISFRESSES[cfg().disfressa] || DISFRESSES.recepta;
+  obre(`<h3>Abans de camuflar-la</h3>
+    <p class="nota" style="font-size:16px;color:var(--tinta)">La pàgina es convertirà en una altra web: <b style="font-weight:500">${d.nom.toLowerCase()}</b>. No hi haurà cap botó per tornar. Només tu saps com.</p>
+    <div class="comtorna"><b>Per tornar al regalador</b>
+      <ol><li>Busca el títol gros de la pàgina falsa:<span class="exemple">${esc(d.titolGros)}<i></i></span></li><li>Mantén-hi el dit premut un segon.<br>O toca'l tres cops seguits.</li></ol></div>
+    <p class="nota">Quan ho hagis fet un cop, la pàgina també es camuflarà sola cada vegada que surtis de la pestanya.</p>
+    <div class="accions"><button class="fantasma" id="fTanca">Ara no</button><button class="ple" id="fCamufla">Entesos, camufla</button></div>`);
+  $('#fTanca').onclick = tanca;
+  $('#fCamufla').onclick = () => camufla(true);
+}
+function avisa(text) { const t = document.createElement('div'); t.className = 'avisflotant'; t.textContent = text; document.body.append(t); setTimeout(() => t.remove(), 4200); }
+function surt() {
+  camufla(false);
+  if (!cfg().apres) { cfg().apres = true; desa(); avisa(cfg().sola ? 'Ja ho saps fer. Ara es camuflarà sola quan surtis de la pestanya.' : 'Ja ho saps fer.'); }
+}
+$('#camufla').onclick = () => cfg().apres ? camufla(true) : fullCamufla();
+document.addEventListener('visibilitychange', () => { if (document.hidden && cfg().sola && cfg().apres) camufla(true); });
+let premut, tocs = [];
+$('#disfressa').addEventListener('pointerdown', e => { if (e.target.closest('[data-tornar]')) premut = setTimeout(surt, 800); });
+['pointerup', 'pointercancel', 'pointermove', 'scroll'].forEach(ev => $('#disfressa').addEventListener(ev, e => { if (ev !== 'pointermove' || Math.abs(e.movementX) + Math.abs(e.movementY) > 6) clearTimeout(premut); }));
+$('#disfressa').addEventListener('click', e => { if (!e.target.closest('[data-tornar]')) return; const ara = Date.now(); tocs = tocs.filter(t => ara - t < 900); tocs.push(ara); if (tocs.length >= 3) { tocs = []; surt(); } });
+$('#disfressa').addEventListener('contextmenu', e => { if (e.target.closest('[data-tornar]')) e.preventDefault(); });
+$('#icona').href = ICONA_REGALADOR;
+{ const q = new URLSearchParams(location.search).get('disfressa'); if (DISFRESSES[q]) { const desada = cfg().disfressa; cfg().disfressa = q; camufla(true); cfg().disfressa = desada; } }
+
+pinta();
+</script>
+</body>
+</html>
