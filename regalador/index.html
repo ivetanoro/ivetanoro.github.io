@@ -23,7 +23,10 @@
   }
   button, input { font: inherit; color: inherit; }
   button { background: none; border: 0; cursor: pointer; }
-  .pagina { max-width: 520px; margin: 0 auto; padding: 18px 16px 130px; transform-origin: 50% 0; will-change: transform; }
+  /* marges a la manera d'Apple: 20 pt als costats (24 en mòbils amples), respectant les zones segures de la pantalla */
+  :root { --marge: 20px; } @media (min-width: 400px) { :root { --marge: 24px; } }
+  html { overflow-x: clip; }
+  .pagina { max-width: 520px; margin: 0 auto; padding: calc(28px + env(safe-area-inset-top)) max(var(--marge), env(safe-area-inset-right)) calc(140px + env(safe-area-inset-bottom)) max(var(--marge), env(safe-area-inset-left)); transform-origin: 50% 0; will-change: transform; }
   button, label.pindola, .fotocamp label, .regal .img, .regal .cos, .persona h2 { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
   /* resposta a l'instant, en posar el dit */
   .pindola, .estat, .afegir, .barra button, .accions button, .fotocamp label, .comptador button, .avis { transition: transform 100ms ease-out, opacity 100ms ease-out; }
@@ -37,7 +40,7 @@
   .avis { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; border: 1px solid var(--fil);
     background: rgba(22,22,22,.28); font-size: 13px; font-weight: 500; letter-spacing: .025em; }
   .avis i { width: 6px; height: 6px; background: #fff; border-radius: 2px; transform: rotate(45deg); }
-  .gastat { margin: 26px 0 4px; font-size: 13px; letter-spacing: .025em; color: var(--os); opacity: .85; }
+  .gastat { margin: 32px 0 6px; font-size: 13px; letter-spacing: .025em; color: var(--os); opacity: .85; }
   .xifra { font-family: var(--geist); font-size: 64px; font-weight: 500; letter-spacing: -.035em; line-height: 1; color: #fff; }
   .xifra small { font-size: 26px; letter-spacing: -.02em; margin-left: 4px; }
   .resum { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
@@ -48,7 +51,7 @@
   .resum .on b { color: #161616; }
 
   /* filtres */
-  .filtres { display: flex; gap: 8px; overflow-x: auto; margin: 22px -16px 0; padding: 0 16px 4px; scrollbar-width: none; }
+  .filtres { display: flex; gap: 8px; overflow-x: auto; margin: 26px calc(-1 * var(--marge)) 0; padding: 0 var(--marge) 4px; scroll-padding-left: var(--marge); scrollbar-width: none; }
   .filtres::-webkit-scrollbar { display: none; }
   .pindola { flex: none; padding: 7px 14px; border-radius: 9999px; border: 1px solid var(--fil); font-size: 14px; font-weight: 500; color: rgba(255,255,255,.85); white-space: nowrap; }
   .pindola.on { background: #fff; color: #161616; border-color: #fff; }
@@ -136,7 +139,7 @@
   }
   /* les persones deixen de ser un panell de vidre: queden com un títol, i el vidre és només la targeta */
   .persona { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; padding: 0; border-radius: 0; margin-top: 28px; }
-  .persona header { padding: 0 4px 10px; }
+  .persona header { padding: 0 2px 12px; }
   .graella { gap: 12px; }
   .regal { background: var(--vidre-prim); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
     box-shadow: var(--cantell), 0 10px 26px -14px rgba(0,0,0,.4); border-radius: 22px; padding: 6px; }
