@@ -193,6 +193,58 @@
     .regal, .taula, .avis, .filtres .pindola, .resum button { background: rgba(22,22,22,.72); backdrop-filter: none; -webkit-backdrop-filter: none; }
     .barra, .full { background: #161616; backdrop-filter: none; -webkit-backdrop-filter: none; } body::after { display: none; }
   }
+
+  /* ── Ordinador (a partir de 900 px) ─────────────────────────────────────────
+     El mòbil no canvia. A pantalla ampla: capçalera en franja, persones en columnes,
+     la llista com una sola taula i el full com un panell al centre. */
+  @media (min-width: 900px) {
+    :root { --marge: 48px; }
+    .pagina { max-width: 1480px; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 36px; padding-top: 40px; }
+    .avis { grid-column: 1 / -1; grid-row: 1; justify-self: start; }
+    .gastat { grid-column: 1; grid-row: 2; margin-top: 30px; }
+    .xifra { grid-column: 1; grid-row: 3; font-size: 92px; }
+    .xifra small { font-size: 34px; }
+    .resum { grid-column: 2; grid-row: 3; align-self: end; margin: 0 0 12px; }
+    .resum button { font-size: 15px; padding: 9px 14px; }
+    .filtres { grid-column: 1 / -1; grid-row: 4; margin: 34px 0 0; padding: 0; overflow: visible; flex-wrap: wrap; }
+    #llista { grid-column: 1 / -1; grid-row: 5; min-width: 0; }
+
+    /* targetes: una columna per persona, i s'hi llisca de costat si n'hi ha moltes */
+    #llista.columnes { display: flex; align-items: flex-start; gap: 22px; overflow-x: auto; margin: 0 calc(-1 * var(--marge)); padding: 0 var(--marge) 28px;
+      scroll-snap-type: x proximity; scroll-padding-left: var(--marge); scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.35) transparent; }
+    #llista.columnes .persona { flex: 1 0 264px; max-width: 340px; scroll-snap-align: start; margin-top: 34px; }
+    #llista.columnes .graella { grid-template-columns: 1fr; gap: 14px; }
+    #llista.columnes .regal .img { aspect-ratio: 16 / 10; }
+    #llista.columnes .afegir { min-height: 64px; }
+    .novapersona { flex: 0 0 220px; margin-top: 76px; min-height: 120px; border: 1px dashed rgba(255,255,255,.4); border-radius: 22px; font-size: 15px; font-weight: 500; color: rgba(255,255,255,.88); }
+    #llista .buit { width: 100%; }
+
+    /* llista: una sola taula amb totes les persones */
+    .taulagran { margin-top: 34px; background: var(--vidre-prim); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+      box-shadow: var(--cantell), 0 10px 26px -14px rgba(0,0,0,.4); border-radius: 22px; padding: 4px 18px; max-width: 1160px; }
+    .taulagran .fila { grid-template-columns: 40px minmax(0, 1fr) 150px 130px 96px 104px; gap: 16px; padding: 9px 0; }
+    .taulagran .fila.cap { padding: 13px 0 7px; }
+    .taulagran .fila.cap span:nth-child(5) { text-align: right; } .taulagran .fila.cap span:nth-child(6) { text-align: center; } .taulagran .fila.cap span:nth-child(3), .taulagran .fila.cap span:nth-child(4) { text-align: left; }
+    .taulagran .mini { width: 40px; height: 40px; border-radius: 10px; }
+    .taulagran .nom { font-size: 15.5px; }
+    .taulagran .qui, .taulagran .quan { font-size: 14px; color: rgba(255,255,255,.88); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .taulagran .qui { font-weight: 500; color: #fff; cursor: pointer; }
+    .taulagran .quan small { color: rgba(255,255,255,.7); }
+    .taulagran .peu { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.14); font-size: 14px; color: rgba(255,255,255,.82); }
+    .taulagran .peu button { padding: 6px 12px; border-radius: 10px; background: rgba(255,255,255,.12); font-size: 14px; font-weight: 500; color: #fff; }
+
+    /* el full passa a ser un panell al centre */
+    .vel { align-items: center; padding: 32px; }
+    .full { max-width: 540px; max-height: 86vh; border-radius: 30px; padding-top: 26px; box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 0 0 1px rgba(255,255,255,.08), 0 40px 90px -20px rgba(0,0,0,.6); }
+    .nansa { display: none; }
+  }
+  @media (min-width: 900px) and (hover: hover) {
+    .regal, .fila:not(.cap), .novapersona, .afegir { transition: transform 160ms ease-out, background-color 160ms ease-out; }
+    .regal:hover { transform: translateY(-2px); }
+    .taulagran .fila:not(.cap):not(.peu):hover { background: rgba(255,255,255,.07); border-radius: 10px; }
+    .novapersona:hover, .afegir:hover { background: rgba(255,255,255,.08); }
+    .pindola:hover, .resum button:hover { filter: brightness(1.12); }
+  }
 </style>
 <link rel="stylesheet" href="disfresses.css">
 <link rel="icon" id="icona" href="data:,">
@@ -258,6 +310,7 @@ const nomDeLEnllac = u => { try {
   return millor.length > 6 ? millor[0].toUpperCase() + millor.slice(1) : '';
 } catch (e) { return ''; } };
 
+const escriptori = matchMedia('(min-width: 900px)');
 function pinta() {
   const tots = dades.persones.flatMap(p => p.regals);
   const vistos = r => filtre === 'Tot' || r.ocasio === filtre;
@@ -270,6 +323,21 @@ function pinta() {
   $('#resum').innerHTML = [[0, `<b>${n(0)}</b> per comprar · ${eur(idees)} €`], [1, `<b>${n(1)}</b> comprats`], [2, `<b>${n(2)}</b> a punt`]]
     .map(([e, t]) => `<button class="${filtreEstat === e ? 'on' : ''}" data-estat="${e}">${t}</button>`).join('');
   $('#filtres').innerHTML = `<button class="pindola vista" data-vista="1" aria-label="Canvia entre targetes i llista">${cfg().vista === 'llista' ? '▦ Targetes' : '☰ Llista'}</button>` + ['Tot', ...OCASIONS].map(o => `<button class="pindola ${o === filtre ? 'on' : ''}" data-filtre="${o}">${o}</button>`).join('');
+  $('#llista').className = escriptori.matches && cfg().vista !== 'llista' ? 'columnes' : '';
+  if (escriptori.matches && cfg().vista === 'llista') {
+    const files = dades.persones.flatMap(p => p.regals.filter(vistos).filter(r => filtreEstat === null || r.estat === filtreEstat).map(r => [p, r]));
+    $('#llista').innerHTML = `<div class="taula taulagran"><div class="fila cap"><span></span><span>Regal</span><span>Per a</span><span>Per a quan</span><span>Preu</span><span>Estat</span></div>${files.map(([p, r]) => `
+      <div class="fila">
+        <span class="mini" data-regal="${r.id}" data-de="${p.id}" style="${r.foto ? `background-image:url(${r.foto})` : ''}">${r.foto ? '' : esc((r.nom || '?')[0].toUpperCase())}</span>
+        <span class="nom" data-regal="${r.id}" data-de="${p.id}">${esc(r.nom)}${r.enllac ? ' <a href="' + esc(r.enllac) + '" target="_blank" rel="noopener">↗</a>' : ''}</span>
+        <span class="qui" data-persona="${p.id}">${esc(p.nom)}</span>
+        <span class="quan">${esc(r.ocasio)}${r.entre > 1 ? ' <small>· entre ' + r.entre + '</small>' : ''}</span>
+        <span class="preu2">${r.preu ? eur(part(r)) + ' €' : '—'}</span>
+        <button class="estat e${r.estat}" data-avanca="${r.id}" data-de="${p.id}">${ESTATS[r.estat]}</button>
+      </div>`).join('') || `<p class="buit">No hi ha cap regal ${['per comprar', 'comprat', 'a punt'][filtreEstat] || ''}${filtre !== 'Tot' ? ' per a ' + esc(filtre) : ''}.</p>`}
+      <div class="peu">${dades.persones.length ? '+ Regal per a ' + dades.persones.map(p => `<button data-nou="${p.id}">${esc(p.nom)}</button>`).join('') : 'Encara no hi ha ningú. Comença amb «+ Persona».'}</div></div>`;
+    return;
+  }
   $('#llista').innerHTML = dades.persones.map((p, i) => {
     const rs = p.regals.filter(vistos);
     const mostra = rs.filter(r => filtreEstat === null || r.estat === filtreEstat);
@@ -320,7 +388,8 @@ const goma = (fora, mida, k = .55) => (fora * mida * k) / (mida + k * Math.abs(f
 const full = { y: 0, alt: 0, obert: false, anim: null };
 function posaFull(y) {
   full.y = y; const p = full.alt ? Math.min(1, Math.max(0, y / full.alt)) : 1;
-  $('#full').style.transform = `translate3d(0,${y}px,0)`;
+  if (escriptori.matches) { $('#full').style.transform = `translate3d(0,${(y * .07).toFixed(2)}px,0) scale(${(1 - .05 * p).toFixed(4)})`; $('#full').style.opacity = (1 - p).toFixed(3); }
+  else { $('#full').style.transform = `translate3d(0,${y}px,0)`; $('#full').style.opacity = ''; }
   $('#vel').style.backgroundColor = `rgba(10,10,10,${.55 * (1 - p)})`;
   const pag = document.querySelector('.pagina');
   pag.style.transform = p < 1 ? `scale(${.955 + .045 * p})` : '';
@@ -413,7 +482,7 @@ function fullRegal(pid, rid) {
 }
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-vista],[data-estat],[data-filtre],[data-avanca],[data-nou],[data-regal],[data-persona]');
+  const t = e.target.closest('[data-novapersona],[data-vista],[data-estat],[data-filtre],[data-avanca],[data-nou],[data-regal],[data-persona]');
   if (!t || e.target.closest('a')) return;
   const d = t.dataset;
   if (d.vista) { cfg().vista = cfg().vista === 'llista' ? 'targetes' : 'llista'; desa(); pinta(); }
@@ -425,8 +494,11 @@ document.addEventListener('click', e => {
   else if (d.nou) fullRegal(d.nou);
   else if (d.regal) fullRegal(d.de, d.regal);
   else if (d.persona) fullPersona(d.persona);
+  else if (d.novapersona) fullPersona();
 });
 $('#novaPersona').onclick = () => fullPersona();
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && full.obert) tanca(); });
+escriptori.addEventListener('change', () => { tanca(true); pinta(); });
 $('#vel').onclick = e => { if (e.target.id === 'vel') tanca(); };
 document.querySelector('.avis').onclick = () => { if (dades.exemple && confirm('Buido l\'exemple i comences de zero?')) { dades = { persones: [] }; desa(); pinta(); } };
 
