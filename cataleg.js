@@ -11,13 +11,21 @@
 window.PARADETA = {
   nom: "la paradeta",
   lema: "les eines que faig, perquè les provis.",
-  actualitzat: "01.12",
+  actualitzat: "03.12",
   instagram: "https://www.instagram.com/ivetanoro/",
   bustia: { clau: "2d063f5c-0977-426c-98f8-42de75fbe5a1" },   // clau pública de Web3Forms (envia a l’Ivet; no ensenya el correu)
 };
 
 // EINES i AVIAT surten del panell de la paradeta (amb /paradeta). Si els canvies a mà, la passada següent ho recull.
 window.EINES = [
+  {
+    etiqueta: "nova",
+    titol: "el regalador",
+    frase: "hi apuntes què vols regalar a cadascú, què ja tens comprat i quant portes gastat. i si algú s’acosta, es disfressa de recepta de llenties.",
+    fitxa: [["cal", "res"], ["on", "mòbil o ordinador"]],
+    boto: { text: "prova’l", url: "regalador/" },
+    visual: { imatge: "img/regalador.jpg" },
+  },
   {
     etiqueta: "nova",
     titol: "embolica un regal",
