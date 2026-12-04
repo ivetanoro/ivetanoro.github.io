@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FBF6D1">
+<title>abans de la sessió · ivetanoro</title>
+<style>
+@font-face{font-family:"NeueBit";src:url("../fonts/NeueBit-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"NeueBit";src:url("../fonts/NeueBit-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{--butter:#FBF6D1;--paper:#FFFDF2;--blue:#ACCAE6;--blue-on:#DCE8F4;--ox:#4C050C;--esp:#2F1B11;--muted:rgba(47,27,17,.66);--line:rgba(47,27,17,.18);
+--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:"NeueBit",ui-monospace,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--butter);height:100%}
+body{margin:0;min-height:100%;color:var(--esp);font-family:var(--sans);font-size:16px;line-height:1.5;overflow-x:hidden;
+ background:
+  radial-gradient(55% 38% at 0% 0%,rgba(172,202,230,.85) 0%,transparent 70%),
+  radial-gradient(45% 35% at 100% 100%,rgba(172,202,230,.75) 0%,transparent 70%),
+  radial-gradient(35% 25% at 100% 30%,rgba(76,5,12,.10) 0%,transparent 70%),
+  var(--butter);background-attachment:fixed}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* capçalera: marca i progrés, com a Typeform */
+.prog{position:fixed;top:0;left:0;right:0;height:4px;background:rgba(47,27,17,.08);z-index:10}
+.prog i{display:block;height:100%;width:0;background:var(--ox);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.marca{position:fixed;top:calc(16px + env(safe-area-inset-top));left:20px;z-index:10;font-family:var(--mono);font-size:20px}
+
+/* una pregunta per pantalla, centrada */
+.stage{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;
+ padding:calc(72px + env(safe-area-inset-top)) 22px calc(96px + env(safe-area-inset-bottom))}
+.step{width:100%;max-width:640px}
+.num{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:21px;color:var(--ox);margin-bottom:8px}
+.num .tot{color:var(--muted)}
+h1{font-family:var(--mono);font-weight:700;font-size:clamp(56px,14vw,96px);line-height:.82;margin:0 0 20px;text-transform:lowercase;letter-spacing:-.01em}
+.q{font-size:clamp(23px,5.6vw,30px);font-weight:500;line-height:1.2;letter-spacing:-.022em;margin:0 0 10px}
+.q b{font-weight:700}
+.desc{font-size:clamp(16px,3.8vw,18px);line-height:1.45;color:var(--muted);margin:0 0 24px;max-width:34em}
+.lead{font-size:clamp(17px,4.2vw,20px);line-height:1.45;margin:0 0 14px;max-width:32em}
+
+/* camps grans amb línia a sota */
+.field{display:block;width:100%;border:0;border-bottom:2px solid var(--line);background:transparent;border-radius:0;
+ font-size:clamp(20px,5vw,26px);line-height:1.35;padding:6px 0 10px;outline:none;resize:none;transition:border-color .15s}
+.field:focus{border-bottom-color:var(--esp)}
+.field::placeholder{color:rgba(47,27,17,.32)}
+textarea.field{min-height:52px;overflow:hidden}
+
+/* opcions amb lletra, com a Typeform */
+.opts{display:grid;gap:9px;margin:4px 0 0;max-width:520px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;min-height:52px;padding:10px 14px 10px 10px;border-radius:12px;font-size:17px;line-height:1.3;
+ background:rgba(255,253,242,.72);border:1.5px solid var(--line);transition:transform 90ms ease-out,background-color .12s,border-color .12s}
+.opt:hover{border-color:rgba(47,27,17,.45)}
+.opt:active{transform:scale(.985)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-family:var(--mono);font-size:18px;border:1.5px solid var(--esp);background:var(--paper)}
+.opt .t{flex:1}
+.opt .v{flex:none;width:18px;font-size:15px;color:var(--ox);opacity:0}
+.opt[aria-checked=true]{background:var(--blue-on);border-color:var(--esp)}
+.opt[aria-checked=true] .k{background:var(--esp);color:var(--butter)}
+.opt[aria-checked=true] .v{opacity:1}
+.consent{margin-top:26px;display:flex;gap:12px;align-items:flex-start;text-align:left;font-size:15.5px;line-height:1.4;max-width:480px}
+.consent .k{flex:none;width:24px;height:24px;border-radius:6px;border:1.5px solid var(--esp);background:var(--paper);display:grid;place-items:center;font-size:14px;margin-top:-1px}
+.consent[aria-checked=true] .k{background:var(--ox);border-color:var(--ox);color:var(--butter)}
+
+/* fila d'accions */
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:26px}
+.ok{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;background:var(--ox);color:var(--butter);
+ font-family:var(--mono);font-size:24px;text-transform:lowercase;box-shadow:0 6px 18px rgba(76,5,12,.22);transition:transform 90ms ease-out,background-color .12s}
+.ok:hover{background:#62101a}
+.ok:active{transform:scale(.97)}
+.ok[aria-busy=true]{opacity:.6;pointer-events:none}
+.enter{font-size:13.5px;color:var(--muted)}
+.enter kbd{font:inherit;font-weight:700}
+@media (pointer:coarse){.enter{display:none}}
+
+/* nota de veu */
+.voice{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0 18px 0 14px;border-radius:12px;font-family:var(--mono);font-size:22px;text-transform:lowercase;
+ background:rgba(255,253,242,.72);border:1.5px solid var(--esp);transition:transform 90ms ease-out}
+.voice:active{transform:scale(.97)}
+.voice[hidden]{display:none}
+.voice .dot{width:11px;height:11px;border-radius:50%;background:var(--ox)}
+.rec{display:flex;align-items:center;gap:12px;margin-top:18px;padding:10px 10px 10px 16px;border-radius:14px;background:var(--esp);color:var(--butter);max-width:520px}
+.rec .dot{width:11px;height:11px;border-radius:50%;background:#E8574F;flex:none;animation:pols 1.2s ease-in-out infinite}
+@keyframes pols{50%{opacity:.3}}
+.rec .tm{font-family:var(--mono);font-size:22px;min-width:44px}
+.lvl{flex:1;display:flex;align-items:center;gap:3px;height:28px;overflow:hidden}
+.lvl i{flex:1;max-width:4px;min-width:2px;border-radius:2px;background:var(--butter);height:12%;transition:height 80ms linear}
+.stop{min-height:40px;padding:0 14px;border-radius:10px;background:var(--butter);color:var(--esp);font-family:var(--mono);font-size:21px}
+.notes{display:grid;gap:8px;margin-top:16px;max-width:520px}
+.notes:empty{display:none}
+.note{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 6px;border-radius:999px;background:rgba(255,253,242,.85);border:1px solid var(--line);font-family:var(--mono);font-size:19px}
+.play{width:36px;height:36px;border-radius:50%;flex:none;background:var(--esp);color:var(--butter);display:grid;place-items:center;font-size:12px}
+.play:disabled{opacity:.3;cursor:default}
+.wave{flex:1;height:14px;min-width:16px;background:repeating-linear-gradient(90deg,var(--esp) 0 2px,transparent 2px 5px);opacity:.45;border-radius:3px}
+.st{font-size:17px;color:var(--muted);white-space:nowrap}
+.st.err{color:var(--ox);text-decoration:underline}
+.del{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:17px;color:var(--muted)}
+.del:hover{background:rgba(47,27,17,.08)}
+
+/* avís */
+.err-tag{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:6px 12px;border-radius:8px;background:#F6DADA;color:var(--ox);font-size:14.5px}
+.err-tag[hidden]{display:none}
+.small{font-size:14px;color:var(--muted);margin:14px 0 0}
+.small[hidden]{display:none}
+
+/* fletxes amunt/avall, a baix a la dreta */
+.nav{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:10;display:flex;border-radius:12px;overflow:hidden;
+ background:rgba(255,253,242,.6);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+ border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 18px rgba(47,27,17,.12)}
+.nav button{width:46px;height:44px;display:grid;place-items:center;font-size:18px;transition:background-color .12s}
+.nav button+button{border-left:1px solid var(--line)}
+.nav button:hover:not(:disabled){background:rgba(47,27,17,.06)}
+.nav button:disabled{opacity:.3;cursor:default}
+.nav[hidden]{display:none}
+.firma{position:fixed;left:20px;bottom:calc(26px + env(safe-area-inset-bottom));font-family:var(--mono);font-size:17px;color:var(--muted);z-index:5}
+@media (max-width:520px){.firma{display:none}}
+
+.fi h1{font-size:clamp(58px,15vw,104px)}
+
+@media (prefers-reduced-transparency:reduce){.nav{background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast:more){:root{--line:rgba(47,27,17,.55);--muted:var(--esp)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="prog" aria-hidden="true"><i id="bar"></i></div>
+<div class="marca">ivetanoro</div>
+<main class="stage" id="app" aria-live="polite"></main>
+<nav class="nav" id="nav" aria-label="Navegació">
+  <button id="up" aria-label="Pregunta anterior">↑</button>
+  <button id="down" aria-label="Pregunta següent">↓</button>
+</nav>
+<div class="firma">fet a mà per la ivet anoro</div>
+
+<script>
+(() => {
+const SB = "https://kqzvazfvxybtegzkixki.supabase.co";
+const KEY = "sb_publishable_rgNqfpZShWLKvAATpX9LFw_6Jk4XCnx";
+const BUCKET = "kickoff-veus";
+const DESA = "kickoff-v2";
+const MAX_SEG = 600;
+const tactil = matchMedia("(pointer:coarse)").matches;
+const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const OPCIONS = [
+  "Posar-me al dia amb la IA, que ja no sé per on agafar-la",
+  "Treure'm de sobre feines repetitives",
+  "Fer vídeos o contingut per a xarxes",
+  "Muntar una eina o una app concreta",
+  "Una altra cosa (explica-la a sota)"
+];
+const QS = [
+  {p:"Explica'm a què et dediques i qui són els teus clients o el teu públic."},
+  {p:"Què t'agradaria endur-te d'aquesta sessió?", opcions:OPCIONS, desc:"Pots triar-ne més d'una.", obligatoria:true, ph:"Si vols, explica-ho una mica més…"},
+  {p:"Explica'm una setmana normal: què fas cada dia, més o menys?"},
+  {p:"Hi ha feines que fas una vegada i una altra, sempre igual? Quines?"},
+  {p:"Quina part de la teva feina et fa més mandra o et menja més temps?"},
+  {p:"Quines eines fas servir ara?", desc:"Correu, Excel, Canva, Adobe, Instagram, ChatGPT… el que sigui."},
+  {p:"Ja has fet servir la IA? Per a què, i què t'ha funcionat i què no?"},
+  {p:"Hi ha alguna cosa que voldries fer i no fas perquè no tens temps o no saps com?"},
+  {p:"Què et fa por o et frena de la IA?"},
+  {p:"Si d'aquí a un mes la sessió t'hagués anat molt bé, què hauria canviat?"},
+  {p:"Hi ha alguna cosa més que em vulguis explicar i que no hagi sortit en aquestes preguntes?", desc:"És l'última. Si no tens res més, ja pots enviar."}
+];
+const N = QS.length;
+// passos: 0 benvinguda · 1 nom · 2 correu i permís · 3..N+2 preguntes · N+3 final
+const P_NOM = 1, P_CORREU = 2, P_Q0 = 3, P_FI = N + 3;
+
+let S = {pas:0, nom:"", correu:"", consent:false, id:null, r:QS.map(() => ({text:"", opcions:[], notes:[]}))};
+try { const d = JSON.parse(localStorage.getItem(DESA)); if (d && d.r && d.r.length === N) S = d; } catch(e) {}
+if (!S.id) S.id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+S.r.forEach(r => r.notes = r.notes.filter(n => n.fitxer).map(n => ({...n, estat:"ok"})));
+if (S.pas >= P_FI) S.pas = 0;
+const desa = () => { try { localStorage.setItem(DESA, JSON.stringify(S)); } catch(e) {} };
+const blobs = {};
+
+const $ = (s, el=document) => el.querySelector(s);
+const app = $("#app"), bar = $("#bar"), nav = $("#nav"), up = $("#up"), down = $("#down");
+const h = (tag, props={}, ...kids) => { const e = document.createElement(tag); for (const k in props) { const v = props[k]; if (v == null) continue; if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (k in e && !k.includes("-")) e[k] = v; else e.setAttribute(k, v); } kids.flat().forEach(c => c != null && c !== false && e.append(c)); return e; };
+const mmss = s => Math.floor(s/60) + ":" + String(Math.floor(s%60)).padStart(2,"0");
+const nomCurt = () => S.nom.trim().split(/\s+/)[0] || "";
+const okBtn = (txt) => h("button", {class:"ok", onclick:avanca}, txt);
+const enter = (shift) => h("span", {class:"enter"}, "o prem ", h("kbd", {}, "Enter ↵"), shift ? h("span", {}, " · ", h("kbd", {}, "Shift ⇧ + Enter"), " per canviar de línia") : null);
+const errTag = () => h("div", {class:"err-tag", hidden:true, role:"alert"});
+const amagaAvis = () => { const t = $(".err-tag", app); if (t) t.hidden = true; };
+function avis(msg) { const t = $(".err-tag", app); if (!t) return; t.textContent = "⚠ " + msg; t.hidden = false; }
+function creix(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
+
+// ---------- pantalles ----------
+function pBenvinguda() {
+  return h("div", {class:"step"},
+    h("h1", {}, "abans de la sessió"),
+    h("p", {class:"lead"}, "Unes preguntes perquè arribi a la sessió coneixent-te una mica."),
+    h("p", {class:"desc"}, "Respon com et vagi millor: escrivint o amb notes de veu. No cal que ho deixis perfecte, explica-m'ho com en una conversa."),
+    h("div", {class:"actions"}, okBtn("comença"), enter()),
+    h("p", {class:"small"}, "◷ Uns 10–15 minuts · " + N + " preguntes · el que escriguis es queda guardat en aquest aparell"));
+}
+
+function pNom() {
+  const inp = h("input", {class:"field", type:"text", autocomplete:"name", placeholder:"Escriu el teu nom…", value:S.nom, "aria-label":"El teu nom",
+    oninput:e => { S.nom = e.target.value; desa(); amagaAvis(); }});
+  return h("div", {class:"step"},
+    h("h2", {class:"q"}, "Primer de tot, com et dius?"),
+    inp, errTag(), h("div", {class:"actions"}, okBtn("ok ✓"), enter()));
+}
+
+function pCorreu() {
+  const inp = h("input", {class:"field", type:"email", autocomplete:"email", inputMode:"email", placeholder:"nom@exemple.com", value:S.correu, "aria-label":"El teu correu",
+    oninput:e => { S.correu = e.target.value; desa(); amagaAvis(); }});
+  const k = h("span", {class:"k"}, S.consent ? "✓" : "");
+  const c = h("button", {class:"consent", role:"checkbox", "aria-checked":String(S.consent), onclick:() => { S.consent = !S.consent; c.setAttribute("aria-checked", String(S.consent)); k.textContent = S.consent ? "✓" : ""; desa(); amagaAvis(); }},
+    k, h("span", {}, "Accepto que la Ivet guardi les meves respostes i notes de veu per preparar la sessió. Només les veurà ella."));
+  return h("div", {class:"step"},
+    h("h2", {class:"q"}, nomCurt() ? h("span", {}, "Encantada, ", h("b", {}, nomCurt()), ". Em deixes el teu correu?") : "Em deixes el teu correu?"),
+    h("p", {class:"desc"}, "És opcional, per si t'he de preguntar alguna cosa abans de la sessió."),
+    inp, c, errTag(), h("div", {class:"actions"}, okBtn("ok ✓"), enter()));
+}
+
+function pPregunta(i) {
+  const q = QS[i], r = S.r[i];
+  const step = h("div", {class:"step"},
+    h("div", {class:"num"}, String(i+1), h("span", {}, "→"), h("span", {class:"tot"}, "de " + N)),
+    h("h2", {class:"q", id:"q"+i}, q.p),
+    h("p", {class:"desc"}, q.desc || "Escriu-ho o grava-ho, com et sigui més fàcil."));
+  if (q.opcions) {
+    const opts = h("div", {class:"opts", role:"group", "aria-labelledby":"q"+i});
+    q.opcions.forEach((o, k) => {
+      const b = h("button", {class:"opt", role:"checkbox", "aria-checked":String(r.opcions.includes(o)), "data-k":"ABCDE"[k], onclick:() => {
+        const j = r.opcions.indexOf(o); j < 0 ? r.opcions.push(o) : r.opcions.splice(j,1);
+        b.setAttribute("aria-checked", String(j < 0)); desa(); amagaAvis();
+      }}, h("span", {class:"k"}, "ABCDE"[k]), h("span", {class:"t"}, o), h("span", {class:"v"}, "✓"));
+      opts.append(b);
+    });
+    step.append(opts);
+  }
+  const ta = h("textarea", {class:"field", rows:1, "aria-labelledby":"q"+i, placeholder:q.ph || "Escriu la resposta aquí…", value:r.text,
+    oninput:e => { r.text = e.target.value; creix(e.target); desa(); }});
+  if (q.opcions) ta.style.marginTop = "22px";
+  const notes = h("div", {class:"notes"});
+  const recZone = h("div");
+  const [voiceBtn, micMsg] = gravadora(i, notes, recZone);
+  step.append(ta, notes, recZone, errTag(),
+    h("div", {class:"actions"}, okBtn(i === N-1 ? "envia" : "ok ✓"), voiceBtn, enter(true)), micMsg);
+  pintaNotes(i, notes);
+  requestAnimationFrame(() => creix(ta));
+  return step;
+}
+
+function pFi() {
+  return h("div", {class:"step"},
+    h("h1", {class:"fi"}, "gràcies, ens veiem a la sessió"),
+    h("p", {class:"lead"}, nomCurt() ? "Ja tinc les teves respostes, " + nomCurt() + "." : "Ja tinc les teves respostes."));
+}
+
+// ---------- notes de veu ----------
+function pintaNotes(i, cont) {
+  cont.replaceChildren(...S.r[i].notes.map((n, k) => {
+    const b = blobs[n.id]; let audio = null;
+    const play = h("button", {class:"play", "aria-label":"Escolta la nota " + (k+1), disabled:!b, onclick:() => {
+      if (!audio) { audio = new Audio(b.url); audio.onended = () => play.textContent = "▶"; }
+      if (audio.paused) { audio.play(); play.textContent = "❚❚"; } else { audio.pause(); play.textContent = "▶"; }
+    }}, "▶");
+    const st = n.estat === "puja" ? h("span", {class:"st"}, "desant…")
+      : n.estat === "error" ? h("button", {class:"st err", onclick:() => puja(i, n, cont)}, "no s'ha desat · torna-hi")
+      : h("span", {class:"st"}, "desada ✓");
+    const del = h("button", {class:"del", "aria-label":"Esborra la nota " + (k+1), onclick:() => {
+      if (audio) audio.pause();
+      S.r[i].notes = S.r[i].notes.filter(x => x !== n); desa(); pintaNotes(i, cont);
+    }}, "✕");
+    return h("div", {class:"note"}, play, h("span", {}, mmss(n.segons)), h("span", {class:"wave"}), st, del);
+  }));
+}
+
+let gravant = null;
+function gravadora(i, notesCont, zona) {
+  const msg = h("p", {class:"small", hidden:true});
+  const txt = h("span", {}, S.r[i].notes.length ? "grava'n una altra" : "grava una nota de veu");
+  const btn = h("button", {class:"voice"}, h("span", {class:"dot"}), txt);
+  if (!window.MediaRecorder || !navigator.mediaDevices) {
+    msg.hidden = false; msg.textContent = "Aquest navegador no deixa gravar notes de veu. Pots escriure la resposta, o obrir l'enllaç amb un altre navegador.";
+    btn.hidden = true; return [btn, msg];
+  }
+  btn.onclick = async () => {
+    if (gravant) return;
+    msg.hidden = true; amagaAvis();
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+    catch(e) { msg.hidden = false; msg.textContent = "No he pogut fer servir el micròfon. Mira si el navegador té permís per gravar, o escriu la resposta."; return; }
+    const tipus = ["audio/webm;codecs=opus","audio/mp4","audio/webm","audio/ogg"].find(t => MediaRecorder.isTypeSupported(t)) || "";
+    const rec = new MediaRecorder(stream, tipus ? {mimeType:tipus} : undefined);
+    const trossos = []; const t0 = Date.now();
+    rec.ondataavailable = e => e.data.size && trossos.push(e.data);
+
+    // panell de gravació amb el nivell de la veu en directe
+    const tm = h("span", {class:"tm"}, "0:00");
+    const lvl = h("span", {class:"lvl", "aria-hidden":"true"}, ...Array.from({length:32}, () => h("i")));
+    const stop = h("button", {class:"stop", onclick:() => aturar()}, "■ atura");
+    zona.replaceChildren(h("div", {class:"rec", role:"status", "aria-label":"Gravant"}, h("span", {class:"dot"}), tm, lvl, stop));
+    btn.hidden = true; stop.focus();
+    let ctx, raf;
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const an = ctx.createAnalyser(); an.fftSize = 256; ctx.createMediaStreamSource(stream).connect(an);
+      const buf = new Uint8Array(an.fftSize), barres = [...lvl.children], hist = new Array(barres.length).fill(.12);
+      let last = 0;
+      const pinta = t => { raf = requestAnimationFrame(pinta); if (t - last < 70) return; last = t;
+        an.getByteTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128));
+        hist.shift(); hist.push(Math.max(.12, Math.min(1, m / 60))); barres.forEach((b, k) => b.style.height = (hist[k] * 100) + "%"); };
+      if (!reduit) raf = requestAnimationFrame(pinta);
+    } catch(e) {}
+    const timer = setInterval(() => { const s = (Date.now()-t0)/1000; tm.textContent = mmss(s); if (s >= MAX_SEG) aturar(); }, 250);
+    function aturar() { if (rec.state !== "inactive") rec.stop(); }
+    rec.onstop = () => {
+      clearInterval(timer); cancelAnimationFrame(raf); try { ctx && ctx.close(); } catch(e) {}
+      stream.getTracks().forEach(t => t.stop()); gravant = null;
+      zona.replaceChildren(); btn.hidden = false; txt.textContent = "grava'n una altra";
+      const segons = Math.round((Date.now()-t0)/1000);
+      if (!trossos.length || segons < 1) return;
+      const blob = new Blob(trossos, {type: rec.mimeType || tipus || "audio/webm"});
+      const n = {id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), segons, fitxer:null, estat:"puja"};
+      blobs[n.id] = {blob, url: URL.createObjectURL(blob)};
+      S.r[i].notes.push(n);
+      pintaNotes(i, notesCont);
+      puja(i, n, notesCont);
+    };
+    rec.start(1000);
+    gravant = {aturar};
+  };
+  return [btn, msg];
+}
+
+async function puja(i, n, cont) {
+  const b = blobs[n.id]; if (!b) return;
+  n.estat = "puja"; if (cont.isConnected) pintaNotes(i, cont);
+  const tipus = b.blob.type.split(";")[0] || "audio/webm";
+  const ext = tipus.includes("mp4") ? "m4a" : tipus.includes("ogg") ? "ogg" : "webm";
+  const nomNet = (S.nom || "anonima").normalize("NFD").replace(/[^\w]+/g,"-").replace(/^-|-$/g,"").toLowerCase().slice(0,40) || "anonima";
+  const cami = nomNet + "-" + S.id.slice(0,8) + "/p" + String(i+1).padStart(2,"0") + "-" + n.id.slice(0,8) + "." + ext;
+  try {
+    const res = await fetch(SB + "/storage/v1/object/" + BUCKET + "/" + cami, {method:"POST", headers:{apikey:KEY, "content-type":tipus, "x-upsert":"false"}, body:b.blob});
+    if (!res.ok) throw new Error(res.status);
+    n.fitxer = cami; n.estat = "ok";
+  } catch(e) { n.estat = "error"; }
+  desa(); if (cont.isConnected) pintaNotes(i, cont);
+}
+const pujant = () => S.r.some(r => r.notes.some(n => n.estat === "puja"));
+
+// ---------- navegació ----------
+function progres() {
+  const fet = Math.max(0, Math.min(S.pas - 1, N + 2)) / (N + 2);
+  bar.style.width = (S.pas >= P_FI ? 100 : fet * 100) + "%";
+  nav.hidden = S.pas === 0 || S.pas >= P_FI;
+  up.disabled = S.pas <= 1;
+  down.disabled = S.pas >= P_FI - 1;
+}
+
+function mostra(dir) {
+  if (gravant) gravant.aturar();
+  const p = S.pas;
+  const el = p === 0 ? pBenvinguda() : p === P_NOM ? pNom() : p === P_CORREU ? pCorreu() : p >= P_FI ? pFi() : pPregunta(p - P_Q0);
+  app.replaceChildren(el);
+  progres();
+  scrollTo({top:0, behavior:"instant"});
+  if (dir && el.animate) el.animate(
+    reduit ? [{opacity:0},{opacity:1}] : [{opacity:0, transform:`translateY(${dir*36}px)`},{opacity:1, transform:"none"}],
+    {duration: reduit ? 160 : 380, easing:"cubic-bezier(.2,.8,.2,1)"});
+  if (!tactil) { const f = $("input.field, textarea.field", el); if (f) { f.focus({preventScroll:true}); if (f.type !== "email") f.setSelectionRange(f.value.length, f.value.length); } }
+}
+
+function valida() {
+  const p = S.pas;
+  if (p === P_NOM && !S.nom.trim()) { avis("Escriu el teu nom per continuar"); return false; }
+  if (p === P_CORREU) {
+    if (S.correu.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.correu.trim())) { avis("Aquest correu no sembla complet"); return false; }
+    if (!S.consent) { avis("Marca la casella per continuar"); return false; }
+  }
+  if (p >= P_Q0 && p < P_FI) {
+    const i = p - P_Q0;
+    if (gravant) { avis("Primer atura la gravació"); return false; }
+    if (QS[i].obligatoria && !S.r[i].opcions.length) { avis("Tria almenys una opció"); return false; }
+    if (i === N-1 && pujant()) { avis("Un moment, encara s'està desant una nota de veu"); return false; }
+  }
+  return true;
+}
+
+let enviant = false;
+function avanca() {
+  if (enviant || S.pas >= P_FI) return;
+  if (!valida()) return;
+  if (S.pas === P_FI - 1) { envia(); return; }
+  S.pas++; desa(); mostra(1);
+}
+function recula() { if (S.pas > 1 && S.pas < P_FI) { S.pas--; desa(); mostra(-1); } }
+
+async function envia() {
+  enviant = true;
+  const ok = $(".ok", app); ok.setAttribute("aria-busy","true"); ok.textContent = "enviant…";
+  const respostes = QS.map((q,k) => ({
+    num: k+1, pregunta: q.p,
+    ...(q.opcions ? {opcions: S.r[k].opcions} : {}),
+    text: S.r[k].text.trim(),
+    notes: S.r[k].notes.filter(n => n.fitxer).map(n => ({fitxer:n.fitxer, segons:n.segons}))
+  }));
+  try {
+    const res = await fetch(SB + "/rest/v1/kickoff_respostes", {method:"POST",
+      headers:{apikey:KEY, "content-type":"application/json", prefer:"return=minimal"},
+      body: JSON.stringify({id:S.id, nom:S.nom.trim().slice(0,120), correu:S.correu.trim().slice(0,200) || null, respostes, consentiment:true})});
+    if (!res.ok && res.status !== 409) throw new Error(res.status);
+    localStorage.removeItem(DESA);
+    S.pas = P_FI; enviant = false; mostra(1);
+  } catch(e) {
+    enviant = false; ok.removeAttribute("aria-busy"); ok.textContent = "envia";
+    avis("No s'ha pogut enviar. Mira la connexió i torna-hi: les respostes continuen guardades.");
+  }
+}
+
+up.onclick = recula;
+down.onclick = avanca;
+addEventListener("keydown", e => {
+  if (e.isComposing) return;
+  const t = e.target, escrivint = t.matches && t.matches("input,textarea");
+  if (e.key === "Enter" && !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey) {
+    if (t.matches && t.matches("button")) return; // el botó amb focus fa la seva feina
+    if (t.tagName === "TEXTAREA" && tactil) return; // al mòbil, Enter fa salt de línia
+    e.preventDefault(); avanca(); return;
+  }
+  if (!escrivint && !e.metaKey && !e.ctrlKey && !e.altKey && /^[a-e]$/i.test(e.key)) {
+    const b = $(`.opt[data-k="${e.key.toUpperCase()}"]`, app); if (b) { e.preventDefault(); b.click(); }
+  }
+});
+addEventListener("beforeunload", e => { if (gravant || pujant()) { e.preventDefault(); e.returnValue = ""; } });
+
+mostra(0);
+})();
+</script>
+</body>
+</html>
