@@ -129,6 +129,12 @@
   .comtorna .exemple i { flex: none; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.4); box-shadow: 0 0 0 6px rgba(255,255,255,.12); animation: dit 1.6s ease-in-out infinite; }
   @keyframes dit { 0%, 100% { transform: scale(1); opacity: .5; } 45%, 70% { transform: scale(.72); opacity: 1; } }
   .avisflotant { position: fixed; left: 16px; right: 16px; top: calc(14px + env(safe-area-inset-top)); z-index: 40; margin: 0 auto; max-width: 420px; padding: 14px 16px; border-radius: 16px; background: #fff; color: #161616; font-size: 15px; text-align: center; }
+  .avisfix { position: fixed; left: 16px; right: 16px; top: calc(14px + env(safe-area-inset-top)); z-index: 38; margin: 0 auto; max-width: 420px; padding: 16px 16px 14px; border-radius: 18px; background: #fff; color: #161616; font-size: 15px; line-height: 1.35; box-shadow: 0 12px 34px rgba(0,0,0,.28); }
+  .avisfix b { display: block; font-weight: 600; margin-bottom: 3px; }
+  .avisfix div { display: flex; gap: 8px; margin-top: 12px; }
+  .avisfix button { flex: 1; padding: 10px 12px; border-radius: 9999px; font-weight: 500; font-size: 14.5px; background: #161616; color: #fff; }
+  .avisfix button.fantasma { flex: none; background: #ececec; color: #161616; }
+  body.camuflat .avisfix { display: none; }
 
   /* ── Vidre a la manera d'Apple ──────────────────────────────────────────────
      El vidre és per a la capa que flota (barra, filtres, full); el contingut no és vidre sobre vidre.
@@ -300,7 +306,10 @@ try { dades = JSON.parse(localStorage.getItem(CLAU)); } catch (e) {}
 if (!dades || !Array.isArray(dades.persones)) dades = structuredClone(EXEMPLE);
 let filtre = 'Tot';
 let filtreEstat = null;
-const desa = () => { try { localStorage.setItem(CLAU, JSON.stringify(dades)); } catch (e) { alert('No hi cap més: prova amb fotos més petites o esborra algun regal.'); } };
+let persistent = false;
+const desa = () => { try { localStorage.setItem(CLAU, JSON.stringify(dades)); } catch (e) { alert('No hi cap més: prova amb fotos més petites o esborra algun regal.'); return; }
+  /* demana al navegador que no esborri les dades pel seu compte (el navegador pot dir que no) */
+  if (!persistent) { persistent = true; navigator.storage?.persist?.().catch(() => {}); } };
 const part = r => (r.preu || 0) / Math.max(1, r.entre || 1);
 const botiga = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 const nomDeLEnllac = u => { try {
@@ -512,7 +521,7 @@ function fullOpcions() {
     <div class="tria" style="margin-top:8px"><button class="pindola" id="oAssaig">Torna'm a ensenyar com es fa</button></div>
     <p class="nota">És una disfressa, no un pany: qui busqui, ho trobarà.</p>
     <div class="camp"><span>Còpia de seguretat</span><div class="tria"><button class="pindola" id="oExporta">Desa una còpia</button><label class="pindola">Carrega una còpia<input type="file" accept="application/json,.json" id="oImporta" hidden></label></div></div>
-    <p class="nota">Tot es desa només en aquest mòbil. Si esborres les dades del navegador, es perd.</p>
+    <p class="nota">Tot es desa només en aquest navegador d'aquest mòbil. Si l'obres des d'una altra app, en navegació privada o esborres les dades del navegador, no hi serà.</p>
     <div class="accions"><button class="fantasma" id="oBuida">Esborra-ho tot</button><button class="ple" id="fTanca">Fet</button></div>`);
   const repinta = () => {
     $('#oDisfressa').innerHTML = Object.entries(DISFRESSES).map(([k, d]) => `<button class="pindola ${k === cfg().disfressa ? 'on' : ''}" data-d="${k}">${d.nom}</button>`).join('');
@@ -524,7 +533,7 @@ function fullOpcions() {
   $('#fTanca').onclick = tanca;
   $('#oAssaig').onclick = () => { cfg().apres = false; desa(); fullCamufla(); };
   $('#oExporta').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(dades)], { type: 'application/json' }));
-    a.download = 'regalador-copia.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+    a.download = 'regalador-copia.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); cfg().copia = Date.now(); desa(); };
   $('#oImporta').onchange = async e => { try { const d = JSON.parse(await e.target.files[0].text()); if (!Array.isArray(d.persones)) throw 0;
       if (confirm('Substitueixo el que hi ha ara per aquesta còpia?')) { dades = d; desa(); tanca(); pinta(); } } catch (err) { alert('Aquest fitxer no és una còpia del regalador.'); } };
   $('#oBuida').onclick = () => { if (confirm('Esborro totes les persones i tots els regals? No es pot desfer.')) { dades = { persones: [], config: cfg() }; desa(); tanca(); pinta(); } };
@@ -567,6 +576,28 @@ $('#disfressa').addEventListener('click', e => { if (!e.target.closest('[data-to
 $('#disfressa').addEventListener('contextmenu', e => { if (e.target.closest('[data-tornar]')) e.preventDefault(); });
 $('#icona').href = ICONA_REGALADOR;
 { const q = new URLSearchParams(location.search).get('disfressa'); if (DISFRESSES[q]) { const desada = cfg().disfressa; cfg().disfressa = q; camufla(true); cfg().disfressa = desada; } }
+
+/* Avisos perquè ningú perdi el que ha apuntat. Les dades es guarden al navegador: dins d'Instagram, Facebook o TikTok
+   (els navegadors de dins de l'app) sovint s'esborren en tancar-los. */
+function avisFix(html, botons) {
+  document.querySelector('.avisfix')?.remove();
+  const t = document.createElement('div'); t.className = 'avisfix'; t.innerHTML = html + '<div></div>';
+  for (const [text, fn, fantasma] of botons) { const b = document.createElement('button'); b.textContent = text; if (fantasma) b.className = 'fantasma';
+    b.onclick = () => { if (fn() !== false) t.remove(); }; t.lastChild.append(b); }
+  document.body.append(t);
+}
+const dinsApp = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Snapchat|Pinterest|Twitter|LinkedInApp|Line\//i.test(navigator.userAgent);
+/* només compta els regals que ha apuntat ella, no els de l'exemple (r1…r8) */
+const nRegals = () => dades.persones.reduce((n, p) => n + p.regals.filter(r => !/^r\d$/.test(r.id)).length, 0);
+if (dinsApp && !sessionStorage.getItem('regalador-avisapp')) {
+  avisFix(`<b>Obre'l a Safari o Chrome</b>Estàs dins d'una app i, quan la tanquis, el que apuntis aquí es pot esborrar. Copia l'enllaç i enganxa'l al navegador.`, [
+    ['Copia l\'enllaç', () => { navigator.clipboard?.writeText(location.origin + location.pathname).then(() => avisa('Enllaç copiat. Enganxa\'l a Safari o Chrome.'), () => prompt('Copia aquest enllaç:', location.origin + location.pathname)); }],
+    ['Ara no', () => sessionStorage.setItem('regalador-avisapp', '1'), true]]);
+} else if (nRegals() >= 5 && Date.now() - (cfg().copia || 0) > 14 * 864e5 && Date.now() - (cfg().recordat || 0) > 7 * 864e5) {
+  avisFix(`<b>Desa'n una còpia</b>Ja tens ${nRegals()} regals apuntats i només són en aquest navegador. Una còpia et guarda un fitxer per recuperar-los si es perden.`, [
+    ['Desa una còpia', () => { fullOpcions(); $('#oExporta').click(); }],
+    ['Més tard', () => { cfg().recordat = Date.now(); desa(); }, true]]);
+}
 
 pinta();
 </script>
