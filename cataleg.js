@@ -24,7 +24,7 @@ window.EINES = [
     frase: "proposes una paraula catalana que trobes a faltar i la resta la vota. la llista es mou cada dia.",
     fitxa: [["cal", "res"], ["on", "mòbil o ordinador"]],
     boto: { text: "proposa’n una", url: "https://shauriadedirmes.com/" },
-    visual: { imatge: "img/shauriadedirmes.jpg" },
+    visual: { imatge: "img/shauriadedirmes.jpg?v=2" },
   },
   {
     etiqueta: "nova",
