@@ -21,7 +21,7 @@ onmessage = async (e) => {
       const files = await FilesetResolver.forVisionTasks(`${MP}/wasm`);
       landmarker = await HandLandmarker.createFromOptions(files, {
         baseOptions: { modelAssetPath: m.model, delegate: "CPU" },
-        runningMode: "VIDEO", numHands: 1,
+        runningMode: "VIDEO", numHands: 2,
         minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5,
       });
       postMessage({ tipus: "llest" });
