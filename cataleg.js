@@ -11,13 +11,21 @@
 window.PARADETA = {
   nom: "la paradeta",
   lema: "les eines que faig, perquè les provis.",
-  actualitzat: "03.12",
+  actualitzat: "09.12",
   instagram: "https://www.instagram.com/ivetanoro/",
   bustia: { clau: "2d063f5c-0977-426c-98f8-42de75fbe5a1" },   // clau pública de Web3Forms (envia a l’Ivet; no ensenya el correu)
 };
 
 // EINES i AVIAT surten del panell de la paradeta (amb /paradeta). Si els canvies a mà, la passada següent ho recull.
 window.EINES = [
+  {
+    etiqueta: "nova",
+    titol: "s’hauria de dir més",
+    frase: "proposes una paraula catalana que trobes a faltar i la resta la vota. la llista es mou cada dia.",
+    fitxa: [["cal", "res"], ["on", "mòbil o ordinador"]],
+    boto: { text: "proposa’n una", url: "https://shauriadedirmes.com/" },
+    visual: { imatge: "img/shauriadedirmes.jpg" },
+  },
   {
     etiqueta: "nova",
     titol: "el regalador",
