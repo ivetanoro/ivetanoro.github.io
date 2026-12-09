@@ -26,9 +26,10 @@ onmessage = async (e) => {
       });
       postMessage({ tipus: "llest" });
     } else if (m.tipus === "frame") {
+      const a = performance.now();
       const r = landmarker.detectForVideo(m.bitmap, m.t);
       m.bitmap.close();
-      postMessage({ tipus: "res", t: m.t, landmarks: r.landmarks });
+      postMessage({ tipus: "res", t: m.t, ms: performance.now() - a, landmarks: r.landmarks });
     }
   } catch (err) {
     if (m.bitmap) m.bitmap.close();

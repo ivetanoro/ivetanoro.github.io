@@ -302,7 +302,7 @@ let landmarker = null, live = false, stream = null;
 // Si el fil no arrenca, es fa servir el camí d'abans, al fil principal.
 let fil = null, filOcupat = false, nDeteccions = 0;
 
-function estat(txt) { statusEl.textContent = txt; }
+function estat(txt) { if (!diag) statusEl.textContent = txt; }
 
 function engegaFil() {
   return new Promise((resol, rebutja) => {
@@ -316,7 +316,12 @@ function engegaFil() {
         w.onmessage = (e2) => {
           const r = e2.data;
           filOcupat = false;
-          if (r.tipus === "res") { nDeteccions++; processaMa({ landmarks: r.landmarks }, performance.now()); }
+          if (r.tipus === "res") {
+            nDeteccions++;
+            const ara = performance.now();
+            if (diag) { diag.ms += r.ms; diag.retard += ara - r.t; diag.n++; }
+            processaMa({ landmarks: r.landmarks }, ara);
+          }
           else if (r.tipus === "error") console.error("detecció", r.msg);
         };
         resol(w);
@@ -351,9 +356,11 @@ async function carregaModelAra() {
 }
 
 // Amb el mòbil dret, la càmera també en vertical.
+// Al mòbil es demana el format natural del sensor (4:3): un format 16:9 retalla el sensor i fa zoom.
 function midaCamera() {
   const dret = window.innerHeight > window.innerWidth;
-  return { width: { ideal: dret ? 540 : 960 }, height: { ideal: dret ? 960 : 540 }, facingMode: "user" };
+  if (dret) return { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" };
+  return { width: { ideal: 960 }, height: { ideal: 540 }, facingMode: "user" };
 }
 
 async function encenCamera() {
@@ -392,11 +399,18 @@ function apagaCamera() {
 camBtn.onclick = () => (live ? apagaCamera() : encenCamera());
 
 // Rectangle on es dibuixa el vídeo (omple la pantalla i retalla el que sobra).
+// Normalment la imatge omple la pantalla i se'n retalla el que sobra. Però si s'hauria de
+// retallar més d'un 30 % (el mòbil dret amb una càmera més ampla), es veu sencera
+// i els buits s'omplen amb la mateixa imatge desenfocada.
 function rectVideo() {
   const vw = video.videoWidth || 16, vh = video.videoHeight || 9;
-  const k = Math.max(W / vw, H / vh), dw = vw * k, dh = vh * k;
-  return { ox: (W - dw) / 2, oy: (H - dh) / 2, dw, dh };
+  const cobreix = Math.max(W / vw, H / vh), cap = Math.min(W / vw, H / vh);
+  const sencera = (W * H) / (vw * vh * cobreix * cobreix) < 0.7;
+  const k = sencera ? cap : cobreix, dw = vw * k, dh = vh * k;
+  return { ox: (W - dw) / 2, oy: (H - dh) / 2, dw, dh, sencera };
 }
+
+const fons = document.createElement("canvas"), fctx = fons.getContext("2d");
 
 // Un dit és estirat si la punta queda més lluny del canell que l'articulació del mig.
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -505,8 +519,20 @@ hud.addEventListener("pointercancel", deixa);
 // ---------- Dibuix de cada fotograma ----------
 let darrerTemps = -1;
 
+// Amb ?diag a l'adreça, l'estat ensenya la velocitat: imatges per segon de la pàgina,
+// deteccions per segon, quant triga cada detecció, el retard total i la mida de la càmera.
+const diag = new URLSearchParams(location.search).has("diag") ? { fa: 0, frames: 0, n: 0, ms: 0, retard: 0 } : null;
+function pintaDiag(now) {
+  diag.frames++;
+  if (now - diag.fa < 1000) return;
+  const s = (now - diag.fa) / 1000, n = Math.max(diag.n, 1);
+  statusEl.textContent = `${Math.round(diag.frames / s)} fps · ${Math.round(diag.n / s)} det/s · ${Math.round(diag.ms / n)} ms · retard ${Math.round(diag.retard / n)} ms · ${video.videoWidth}×${video.videoHeight}` + (fil ? "" : " · sense fil");
+  Object.assign(diag, { fa: now, frames: 0, n: 0, ms: 0, retard: 0 });
+}
+
 function bucle(now) {
   requestAnimationFrame(bucle);
+  if (diag) pintaDiag(now);
   if (live && video.readyState >= 2 && video.currentTime !== darrerTemps) {
     if (fil && !filOcupat) {
       // Un fotograma alhora: si el fil encara pensa, aquest se salta i no s'acumula retard.
@@ -528,15 +554,26 @@ function bucle(now) {
   pinta(); pintaHud(now);
 }
 
-function pintaVideo(g, w, h, zoom = 1, dx = 0, dy = 0) {
+function pintaVideo(g, w, h) {
   g.fillStyle = "#0d0b0a";
   g.fillRect(0, 0, w, h);
   if (!(live && video.readyState >= 2)) return;
-  const r = rectVideo(), k = w / W;
+  const r = rectVideo();
   g.save();
-  g.translate(w, 0); g.scale(-1, 1);
-  g.translate(w / 2 - dx * k, h / 2 + dy * k); g.scale(zoom, zoom); g.translate(-w / 2, -h / 2);
-  g.drawImage(video, r.ox * k, r.oy * k, r.dw * k, r.dh * k);
+  g.translate(w, 0); g.scale(-1, 1);  // en mirall
+  if (r.sencera) {
+    // Fons: la imatge molt petita i ampliada, que queda desenfocada sense gastar gaire.
+    const vw = video.videoWidth, vh = video.videoHeight, kc = Math.max(W / vw, H / vh);
+    const fh = Math.max(1, Math.round(40 * h / w));
+    if (fons.width !== 40 || fons.height !== fh) { fons.width = 40; fons.height = fh; }
+    const kf = fons.width / W;
+    fctx.drawImage(video, (W - vw * kc) / 2 * kf, (H - vh * kc) / 2 * kf, vw * kc * kf, vh * kc * kf);
+    g.imageSmoothingQuality = "high";
+    g.globalAlpha = 0.75;
+    g.drawImage(fons, 0, 0, w, h);
+    g.globalAlpha = 1;
+  }
+  g.drawImage(video, r.ox, r.oy, r.dw, r.dh);
   g.restore();
 }
 
@@ -573,16 +610,25 @@ function calculaVores() {
 function pinta() {
   ctx.globalAlpha = 1;
   pintaVideo(ctx, W, H);
+  const c = estil === "vidre" && rectCaixa();
+  if (c) {
+    // El que hi ha darrere de la tinta, en petit (fa de desenfocament), ampliat i desplaçat,
+    // com a través d'un vidre gruixut. Es copia abans de pintar-hi la tinta.
+    const pw = petit.width, ph = petit.height, k = pw / W;
+    pctx.setTransform(1, 0, 0, 1, 0, 0);
+    pctx.save();
+    pctx.translate(pw / 2 - 10 * k, ph / 2 + 14 * k); pctx.scale(1.06, 1.06); pctx.translate(-pw / 2, -ph / 2);
+    pctx.drawImage(stage, 0, 0, pw, ph);
+    pctx.restore();
+  }
   ESTILS[estil].forEach((L, k) => {
     if (L.mascara) return;
     ctx.globalAlpha = L.alpha ?? 1; ctx.drawImage(capes[k], 0, 0, W, H);
   });
   ctx.globalAlpha = 1;
-  const c = estil === "vidre" && rectCaixa();
   if (c) {
     // A dins: la teva imatge desenfocada, ampliada i desplaçada, com a través d'un vidre gruixut.
     // Només dins la caixa on hi ha tinta: fora no cal calcular res.
-    pintaVideo(pctx, petit.width, petit.height, 1.06, 10, 14);
     const k = petit.width / W;
     vctx.setTransform(1, 0, 0, 1, 0, 0);
     vctx.globalCompositeOperation = "source-over";
