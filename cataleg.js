@@ -13,6 +13,7 @@ window.PARADETA = {
   lema: "les eines que faig, perquè les provis.",
   actualitzat: "10.12",
   instagram: "https://www.instagram.com/ivetanoro/",
+  cafe: "",   // l’enllaç de propines de Stripe (https://buy.stripe.com/…, el real). Buit, el tiquet no surt.
   bustia: { clau: "2d063f5c-0977-426c-98f8-42de75fbe5a1" },   // clau pública de Web3Forms (envia a l’Ivet; no ensenya el correu)
 };
 

@@ -125,6 +125,16 @@
   .apunta .resposta a { color:var(--ox); font-weight:700; text-underline-offset:2px; }
   .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 
+  /* el cafè: el compte d'un bar (P.cafe és l'enllaç de propines de Stripe; sense enllaç, no surt) */
+  .tiquet { max-width:340px; margin:20px auto 0; filter:drop-shadow(3px 3px 0 var(--esp)); --z:polygon(0 0,100% 0,100% calc(100% - 9px),95% 100%,90% calc(100% - 9px),85% 100%,80% calc(100% - 9px),75% 100%,70% calc(100% - 9px),65% 100%,60% calc(100% - 9px),55% 100%,50% calc(100% - 9px),45% 100%,40% calc(100% - 9px),35% 100%,30% calc(100% - 9px),25% 100%,20% calc(100% - 9px),15% 100%,10% calc(100% - 9px),5% 100%,0 calc(100% - 9px)); }
+  .tiquet .vora { background:var(--esp); padding:1.5px 1.5px 2.2px; clip-path:var(--z); }
+  .tiquet .full { background:var(--paper); clip-path:var(--z); padding:18px 18px 30px; font-family:var(--mono); font-size:19px; line-height:1.15; text-transform:lowercase; }
+  .tiquet .cap { text-align:center; padding-bottom:12px; border-bottom:1.5px dashed var(--esp); }
+  .tiquet .cap b { display:block; font-size:32px; line-height:.9; }
+  .tiquet .l { display:flex; justify-content:space-between; gap:12px; padding-top:10px; }
+  .tiquet .tot { border-top:1.5px dashed var(--esp); margin-top:12px; font-weight:700; font-size:24px; }
+  .tiquet .btn { margin-top:16px; text-transform:none; }
+
   /* bústia */
   .bustia { display:grid; gap:18px; }
   .sobre { position:relative; margin-top:46px; background:var(--paper); border:var(--vora); border-radius:10px; box-shadow:var(--ombra); padding:16px 14px 14px; }
@@ -212,6 +222,18 @@
   <h2 class="sec" id="titol-aviat"><span>aviat</span></h2>
   <div class="graella" id="aviat"></div>
 
+  <section id="seccio-cafe" hidden>
+    <h2 class="sec"><span>el compte</span><span>sisplau</span></h2>
+    <div class="tiquet"><div class="vora"><div class="full">
+      <div class="cap"><b id="cafe-nom"></b>taula 1 · <span id="cafe-data"></span></div>
+      <div class="l"><span id="cafe-eines"></span><span>0,00 €</span></div>
+      <div class="l"><span>hores de son</span><span>0,00 €</span></div>
+      <div class="l"><span>1 cafè per a la ivet</span><span>el que vulguis</span></div>
+      <div class="l tot"><span>total</span><span>tu diràs</span></div>
+      <a class="btn" id="cafe-boto"><span>compra’m un cafè</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" stroke="currentColor" stroke-width="2"/></svg></a>
+    </div></div></div>
+  </section>
+
   <div id="seccio-bustia" hidden>
     <h2 class="sec"><span>bústia</span><span>demana una eina</span></h2>
     <div class="bustia">
@@ -255,6 +277,16 @@ document.getElementById("data").textContent = P.actualitzat;
 document.getElementById("peu").textContent = `${P.nom} · ${new Date().getFullYear()}`;
 for (const id of ["insta", "insta2"]) document.getElementById(id).href = P.instagram;
 document.getElementById("rang").textContent = `01–${n2(EINES.length)}`;
+
+// el cafè: només amb un enllaç real de Stripe (els de proves, «test_», no hi surten mai)
+if (/^https:\/\/buy\.stripe\.com\/(?!test_)\w+$/.test(P.cafe || "")) {
+  const avui = new Date();
+  document.getElementById("cafe-nom").textContent = P.nom;
+  document.getElementById("cafe-data").textContent = `${n2(avui.getDate())}.${n2(avui.getMonth() + 1)}`;
+  document.getElementById("cafe-eines").textContent = `${n2(EINES.length)} eines`;
+  document.getElementById("cafe-boto").href = P.cafe;
+  document.getElementById("seccio-cafe").hidden = false;
+}
 
 const barra = num => `<div class="barra"><span class="punts"><i></i><i></i><i></i></span><span>${esc(num)}</span></div>`;
 const visual = (v, url) => {

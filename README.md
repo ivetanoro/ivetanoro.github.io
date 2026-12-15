@@ -17,5 +17,8 @@ Servidor local `paradeta` a `ivetanoro-portfolio/.claude/launch.json` → http:/
 ## Afegir una eina
 Una entrada nova a `EINES` (els camps són a dalt de tot de `cataleg.js`). Si no té imatge, `rajola` en fa una de tipogràfica.
 
+## Compra’m un cafè (propines)
+`cafe` a `cataleg.js` és l'enllaç de propines de Stripe (el real, `https://buy.stripe.com/…`). Buit, o amb un enllaç de proves (`test_`), el tiquet no surt. Se'n diu cafè o propina, mai donació (norma de Stripe).
+
 ## Vendre (Stripe)
 A Stripe, crea un Payment Link del producte i posa a l'entrada `preu: "9 €"` i `stripe: "https://buy.stripe.com/…"`. La targeta treu sola el botó «compra-la · 9 €». No cal servidor.
