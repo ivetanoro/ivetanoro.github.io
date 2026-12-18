@@ -138,7 +138,7 @@ textarea.field{min-height:52px;overflow:hidden}
 const SB = "https://kqzvazfvxybtegzkixki.supabase.co";
 const KEY = "sb_publishable_rgNqfpZShWLKvAATpX9LFw_6Jk4XCnx";
 const BUCKET = "kickoff-veus";
-const DESA = "kickoff-v2";
+const DESA = "kickoff-v3", DESA_ABANS = "kickoff-v2"; // v3: les preguntes 1 i 2 han canviat d'ordre
 const MAX_SEG = 600;
 const tactil = matchMedia("(pointer:coarse)").matches;
 const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -151,8 +151,8 @@ const OPCIONS = [
   "Una altra cosa (explica-la a sota)"
 ];
 const QS = [
-  {p:"Explica'm a què et dediques i qui són els teus clients o el teu públic."},
   {p:"Què t'agradaria endur-te d'aquesta sessió?", opcions:OPCIONS, desc:"Pots triar-ne més d'una.", obligatoria:true, ph:"Si vols, explica-ho una mica més…"},
+  {p:"Explica'm a què et dediques i qui són els teus clients o el teu públic."},
   {p:"Hi ha feines que fas una vegada i una altra, sempre igual? Quines?"},
   {p:"Quina part de la teva feina et fa més mandra o et treu més temps?"},
   {p:"Quines eines fas servir ara?", desc:"Correu, Excel, Canva, Adobe, Instagram, ChatGPT… el que sigui."},
@@ -167,7 +167,14 @@ const N = QS.length;
 const P_NOM = 1, P_CORREU = 2, P_Q0 = 3, P_FI = N + 3;
 
 let S = {pas:0, nom:"", correu:"", consent:false, id:null, r:QS.map(() => ({text:"", opcions:[], notes:[]}))};
-try { const d = JSON.parse(localStorage.getItem(DESA)); if (d && d.r && d.r.length === N) S = d; } catch(e) {}
+try { const d = JSON.parse(localStorage.getItem(DESA)); if (d && d.r && d.r.length === N) S = d;
+  else {
+    // qui el tenia a mitges amb l'ordre d'abans: cada resposta se'n va amb la seva pregunta
+    const v = JSON.parse(localStorage.getItem(DESA_ABANS));
+    if (v && v.r && v.r.length === N) { [v.r[0], v.r[1]] = [v.r[1], v.r[0]]; if (v.pas === P_Q0 + 1) v.pas = P_Q0; S = v; localStorage.setItem(DESA, JSON.stringify(S)); }
+  }
+  localStorage.removeItem(DESA_ABANS);
+} catch(e) {}
 if (!S.id) S.id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
 S.r.forEach(r => r.notes = r.notes.filter(n => n.fitxer).map(n => ({...n, estat:"ok"})));
 if (S.pas >= P_FI) S.pas = 0;
