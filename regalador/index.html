@@ -5,14 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>la paradeta · ivetanoro</title>
 <meta name="robots" content="noindex">
+<meta name="referrer" content="origin">
 <script>
-  // Porta a la mateixa pàgina de l'adreça nova, amb tot el que porti l'enllaç (els regals van dins del #).
-  location.replace('https://paradeta.ivetanoro.com' + location.pathname + location.search + location.hash);
+  // Porta a la mateixa pàgina de l'adreça nova. Si en aquest navegador hi ha dades d'abans del canvi, les hi passa dins del #
+  // (no surten del navegador), a trossos quan pesen. Aquí no s'esborra res.
+  (function () {
+    var nova = 'https://paradeta.ivetanoro.com' + location.pathname + location.search, MIDA = 500000;
+    var demana = /^#dona=(\d+)$/.exec(location.hash), i = demana ? +demana[1] : 0, ancora = demana ? '#heretat=res' : location.hash;
+    try {
+      var cru = localStorage.getItem('regalador-v0');
+      if (cru && (demana || !location.hash)) {
+        var tot = encodeURIComponent(cru).replace(/%2B/g, '+').replace(/%2F/g, '/'), talls = [0], marca = 5381;
+        for (var j = 0; j < cru.length; j++) marca = (marca * 33 ^ cru.charCodeAt(j)) >>> 0;
+        while (talls[talls.length - 1] < tot.length) {
+          var fi = Math.min(tot.length, talls[talls.length - 1] + MIDA);
+          if (fi < tot.length) { if (tot[fi - 1] === '%') fi -= 1; else if (tot[fi - 2] === '%') fi -= 2; }
+          talls.push(fi);
+        }
+        if (i < talls.length - 1) ancora = '#heretat=' + marca.toString(36) + cru.length.toString(36) + '.' + i + '.' + (talls.length - 1) + '.' + tot.slice(talls[i], talls[i + 1]);
+      }
+    } catch (e) {}
+    window.porta = demana || ancora.indexOf("#heretat=") === 0;
+    location.replace(nova + ancora);
+  })();
 </script>
 <noscript><meta http-equiv="refresh" content="0; url=https://paradeta.ivetanoro.com/"></noscript>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fdf3d0;color:#2b1a14;font:18px Helvetica,Arial,sans-serif}a{color:inherit}</style>
 </head>
 <body>
 <p>La paradeta ara és a <a href="https://paradeta.ivetanoro.com/">paradeta.ivetanoro.com</a></p>
+<script>if (window.porta) document.querySelector('p').textContent = 'Portant el que hi tenies…';</script>
 </body>
 </html>
